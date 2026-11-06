@@ -601,7 +601,7 @@ export function RoomScreen() {
   );
 
   return (
-    <div className="h-screen flex flex-col bg-arcade-bg text-arcade-text selection:bg-arcade-green selection:text-black">
+    <div className="h-screen flex flex-col bg-arcade-bg text-arcade-text selection:bg-arcade-green selection:text-[rgb(var(--chrome-on-accent))]">
       <RoomHeader
         roomId={roomId}
         status={status}

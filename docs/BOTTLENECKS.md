@@ -298,3 +298,8 @@ real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
 - Blank-screen fixes: `lib/peers.ts` roster normaliser, defensive
   `ParticipantList`, `ErrorBoundary` around the router, `no-cache` on the SPA
   shell (see section 3).
+- Theme: `index.css` tokens moved to CSS variables with `[data-theme="light"]`
+  overrides (ivory/ink palette, softer CRT); `lib/theme.tsx`
+  (`ThemeProvider`, persisted `dark`/`light`/`auto`, pre-paint script in
+  `index.html`); `ThemeToggle` in the home header and room header; `RetroWindow`
+  gains `tone` so white and black windows coexist.

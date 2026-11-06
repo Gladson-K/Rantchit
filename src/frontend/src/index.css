@@ -2,17 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    color-scheme: dark;
-  }
+/* ------------------------------------------------------------------ */
+/* Theme tokens                                                        */
+/* Colour tokens are RGB triplets so Tailwind can apply opacity:       */
+/*   rgb(var(--arcade-green) / 0.5)                                    */
+/* Chrome tokens hold full values (gradients/shadows/overlays).        */
+/* `.tone-light` / `.tone-dark` re-scope a subtree so a light page can  */
+/* contain black arcade windows and vice-versa.                        */
+/* ------------------------------------------------------------------ */
+:root,
+.tone-dark {
+  color-scheme: dark;
 
+  --arcade-bg: 7 7 15;
+  --arcade-deep: 11 11 24;
+  --arcade-panel: 17 17 37;
+  --arcade-panel2: 26 26 53;
+  --arcade-border: 51 51 95;
+  --arcade-text: 215 224 255;
+  --arcade-muted: 125 125 171;
+  --arcade-green: 57 255 20;
+  --arcade-green-dim: 31 191 0;
+  --arcade-cyan: 0 229 255;
+  --arcade-magenta: 255 46 136;
+  --arcade-yellow: 255 212 0;
+  --arcade-orange: 255 123 0;
+  --arcade-purple: 162 89 255;
+  --arcade-red: 255 51 85;
+
+  --chrome-shadow: 0 0 0;
+  --chrome-inset: 26 26 53;
+  --chrome-btn: 26 26 53;
+  --chrome-btn-hover: 36 36 74;
+  --chrome-input-bg: 7 7 15;
+  --chrome-placeholder: 85 85 127;
+  --chrome-on-accent: 7 7 15;
+
+  --titlebar-from: #a259ff;
+  --titlebar-mid: #ff2e88;
+  --titlebar-to: #ff7b00;
+  --titlebar-text: #07070f;
+
+  --crt-line: rgba(0, 0, 0, 0.16);
+  --crt-vignette: rgba(0, 0, 0, 0.45);
+  --glow-a: rgba(162, 89, 255, 0.10);
+  --glow-b: rgba(0, 229, 255, 0.08);
+}
+
+:root[data-theme="light"],
+.tone-light {
+  color-scheme: light;
+
+  --arcade-bg: 244 239 228;
+  --arcade-deep: 236 229 214;
+  --arcade-panel: 255 253 247;
+  --arcade-panel2: 240 233 218;
+  --arcade-border: 27 27 27;
+  --arcade-text: 27 27 27;
+  --arcade-muted: 95 90 80;
+  --arcade-green: 11 122 47;
+  --arcade-green-dim: 8 96 37;
+  --arcade-cyan: 0 124 145;
+  --arcade-magenta: 194 24 91;
+  --arcade-yellow: 168 107 0;
+  --arcade-orange: 192 86 33;
+  --arcade-purple: 107 63 160;
+  --arcade-red: 198 40 40;
+
+  --chrome-shadow: 27 27 27;
+  --chrome-inset: 240 233 218;
+  --chrome-btn: 255 255 255;
+  --chrome-btn-hover: 240 233 218;
+  --chrome-input-bg: 255 253 247;
+  --chrome-placeholder: 150 144 132;
+  --chrome-on-accent: 255 255 255;
+
+  --titlebar-from: #c9a2ff;
+  --titlebar-mid: #ff8cc0;
+  --titlebar-to: #ffc27a;
+  --titlebar-text: #111111;
+
+  --crt-line: rgba(60, 52, 40, 0.055);
+  --crt-vignette: rgba(90, 80, 60, 0.16);
+  --glow-a: rgba(107, 63, 160, 0.10);
+  --glow-b: rgba(0, 124, 145, 0.08);
+}
+
+@layer base {
   body {
     @apply bg-arcade-bg text-arcade-text antialiased overflow-x-hidden font-mono;
     background-image:
-      radial-gradient(circle at 20% 10%, rgba(162, 89, 255, 0.10), transparent 45%),
-      radial-gradient(circle at 85% 80%, rgba(0, 229, 255, 0.08), transparent 45%);
+      radial-gradient(circle at 20% 10%, var(--glow-a), transparent 45%),
+      radial-gradient(circle at 85% 80%, var(--glow-b), transparent 45%);
     background-attachment: fixed;
+    transition: background-color 160ms linear, color 160ms linear;
   }
 
   h1, h2, h3, .font-pixel {
@@ -29,8 +112,8 @@
   z-index: 70;
   background: repeating-linear-gradient(
     0deg,
-    rgba(0, 0, 0, 0.16) 0px,
-    rgba(0, 0, 0, 0.16) 1px,
+    var(--crt-line) 0px,
+    var(--crt-line) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -42,77 +125,78 @@
   inset: 0;
   pointer-events: none;
   z-index: 69;
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, var(--crt-vignette) 100%);
 }
 
 /* ---------- Scrollbars ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0b0b18; }
-::-webkit-scrollbar-thumb { background: #33335f; border: 2px solid #0b0b18; }
-::-webkit-scrollbar-thumb:hover { background: #39ff14; }
+::-webkit-scrollbar-track { background: rgb(var(--arcade-deep)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--arcade-border)); border: 2px solid rgb(var(--arcade-deep)); }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--arcade-green)); }
 
 /* ---------- Retro primitives ---------- */
 @layer components {
   .retro-window {
-    background: #111125;
-    border: 3px solid #33335f;
-    box-shadow: 6px 6px 0 0 #000, inset 0 0 0 2px #1a1a35;
+    background: rgb(var(--arcade-panel));
+    border: 3px solid rgb(var(--arcade-border));
+    box-shadow: 6px 6px 0 0 rgb(var(--chrome-shadow)), inset 0 0 0 2px rgb(var(--arcade-panel2));
   }
 
   .retro-panel {
-    background: #111125;
-    border: 2px solid #33335f;
-    box-shadow: inset 0 0 0 2px #1a1a35;
+    background: rgb(var(--arcade-panel));
+    border: 2px solid rgb(var(--arcade-border));
+    box-shadow: inset 0 0 0 2px rgb(var(--arcade-panel2));
   }
 
   .retro-inset {
-    background: #07070f;
-    border: 2px solid #33335f;
-    box-shadow: inset 2px 2px 0 0 #000;
+    background: rgb(var(--chrome-input-bg));
+    border: 2px solid rgb(var(--arcade-border));
+    box-shadow: inset 2px 2px 0 0 rgb(var(--chrome-shadow) / 0.5);
   }
 
   .retro-titlebar {
-    background: linear-gradient(90deg, #a259ff 0%, #ff2e88 55%, #ff7b00 100%);
-    border-bottom: 3px solid #33335f;
-    color: #07070f;
+    background: linear-gradient(90deg, var(--titlebar-from) 0%, var(--titlebar-mid) 55%, var(--titlebar-to) 100%);
+    border-bottom: 3px solid rgb(var(--arcade-border));
+    color: var(--titlebar-text);
   }
 
   .retro-btn {
     @apply font-pixel text-[10px] uppercase tracking-wider px-4 py-2 transition-all duration-100 select-none;
-    background: #1a1a35;
-    border: 2px solid #33335f;
-    box-shadow: 3px 3px 0 0 #000;
-    color: #d7e0ff;
+    background: rgb(var(--chrome-btn));
+    border: 2px solid rgb(var(--arcade-border));
+    box-shadow: 3px 3px 0 0 rgb(var(--chrome-shadow));
+    color: rgb(var(--arcade-text));
   }
-  .retro-btn:hover { background: #24244a; color: #39ff14; }
-  .retro-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 0 #000; }
+  .retro-btn:hover { background: rgb(var(--chrome-btn-hover)); color: rgb(var(--arcade-green)); }
+  .retro-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 0 rgb(var(--chrome-shadow)); }
   .retro-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-  .retro-btn-green { background: #0f2b0a; color: #39ff14; border-color: #39ff14; }
-  .retro-btn-green:hover { background: #39ff14; color: #07070f; }
-  .retro-btn-cyan { background: #04222b; color: #00e5ff; border-color: #00e5ff; }
-  .retro-btn-cyan:hover { background: #00e5ff; color: #07070f; }
-  .retro-btn-magenta { background: #2b0a1c; color: #ff2e88; border-color: #ff2e88; }
-  .retro-btn-magenta:hover { background: #ff2e88; color: #07070f; }
-  .retro-btn-red { background: #2b0a10; color: #ff3355; border-color: #ff3355; }
-  .retro-btn-red:hover { background: #ff3355; color: #07070f; }
+  .retro-btn-green { background: rgb(var(--arcade-green) / 0.12); color: rgb(var(--arcade-green)); border-color: rgb(var(--arcade-green)); }
+  .retro-btn-green:hover { background: rgb(var(--arcade-green)); color: rgb(var(--arcade-bg)); }
+  .retro-btn-cyan { background: rgb(var(--arcade-cyan) / 0.12); color: rgb(var(--arcade-cyan)); border-color: rgb(var(--arcade-cyan)); }
+  .retro-btn-cyan:hover { background: rgb(var(--arcade-cyan)); color: rgb(var(--arcade-bg)); }
+  .retro-btn-magenta { background: rgb(var(--arcade-magenta) / 0.12); color: rgb(var(--arcade-magenta)); border-color: rgb(var(--arcade-magenta)); }
+  .retro-btn-magenta:hover { background: rgb(var(--arcade-magenta)); color: rgb(var(--arcade-bg)); }
+  .retro-btn-red { background: rgb(var(--arcade-red) / 0.12); color: rgb(var(--arcade-red)); border-color: rgb(var(--arcade-red)); }
+  .retro-btn-red:hover { background: rgb(var(--arcade-red)); color: rgb(var(--arcade-bg)); }
 
   .retro-input {
     @apply w-full bg-arcade-bg text-arcade-text px-3 py-2.5 text-sm outline-none;
-    border: 2px solid #33335f;
-    box-shadow: inset 2px 2px 0 0 #000;
+    background: rgb(var(--chrome-input-bg));
+    border: 2px solid rgb(var(--arcade-border));
+    box-shadow: inset 2px 2px 0 0 rgb(var(--chrome-shadow) / 0.5);
   }
-  .retro-input:focus { border-color: #39ff14; }
-  .retro-input::placeholder { color: #55557f; }
+  .retro-input:focus { border-color: rgb(var(--arcade-green)); }
+  .retro-input::placeholder { color: rgb(var(--chrome-placeholder)); }
 
   .retro-label {
     @apply font-pixel text-[9px] uppercase tracking-widest text-arcade-muted;
   }
 
-  .neon-green { color: #39ff14; text-shadow: 0 0 6px rgba(57, 255, 20, 0.75); }
-  .neon-cyan { color: #00e5ff; text-shadow: 0 0 6px rgba(0, 229, 255, 0.75); }
-  .neon-magenta { color: #ff2e88; text-shadow: 0 0 6px rgba(255, 46, 136, 0.75); }
-  .neon-yellow { color: #ffd400; text-shadow: 0 0 6px rgba(255, 212, 0, 0.75); }
+  .neon-green { color: rgb(var(--arcade-green)); text-shadow: 0 0 6px rgb(var(--arcade-green) / 0.75); }
+  .neon-cyan { color: rgb(var(--arcade-cyan)); text-shadow: 0 0 6px rgb(var(--arcade-cyan) / 0.75); }
+  .neon-magenta { color: rgb(var(--arcade-magenta)); text-shadow: 0 0 6px rgb(var(--arcade-magenta) / 0.75); }
+  .neon-yellow { color: rgb(var(--arcade-yellow)); text-shadow: 0 0 6px rgb(var(--arcade-yellow) / 0.75); }
 
   .led {
     @apply inline-block w-2.5 h-2.5;
@@ -123,17 +207,17 @@
 
   .retro-grid-bg {
     background-image:
-      linear-gradient(rgba(51, 51, 95, 0.35) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(51, 51, 95, 0.35) 1px, transparent 1px);
+      linear-gradient(rgb(var(--arcade-border) / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--arcade-border) / 0.35) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 
   /* legacy compatibility */
   .glass-panel, .glass-card {
-    background: #111125;
-    border: 2px solid #33335f;
+    background: rgb(var(--arcade-panel));
+    border: 2px solid rgb(var(--arcade-border));
   }
-  .glow-brand { box-shadow: 0 0 22px -6px rgba(162, 89, 255, 0.5); }
-  .glow-emerald { box-shadow: 0 0 20px -5px rgba(57, 255, 20, 0.45); }
-  .glow-rose { box-shadow: 0 0 20px -5px rgba(255, 51, 85, 0.45); }
+  .glow-brand { box-shadow: 0 0 22px -6px rgb(var(--arcade-purple) / 0.5); }
+  .glow-emerald { box-shadow: 0 0 20px -5px rgb(var(--arcade-green) / 0.45); }
+  .glow-rose { box-shadow: 0 0 20px -5px rgb(var(--arcade-red) / 0.45); }
 }

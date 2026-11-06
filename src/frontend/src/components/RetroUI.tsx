@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTheme } from '../lib/theme';
 
 /* ------------------------------------------------------------------ */
 /* Retro window chrome                                                 */
@@ -9,11 +10,21 @@ interface RetroWindowProps {
   className?: string;
   right?: React.ReactNode;
   testId?: string;
+  /** Force a white/ivory or black window regardless of the page theme. */
+  tone?: 'auto' | 'dark' | 'light';
 }
 
-export function RetroWindow({ title, children, className = '', right, testId }: RetroWindowProps) {
+export function RetroWindow({
+  title,
+  children,
+  className = '',
+  right,
+  testId,
+  tone = 'auto',
+}: RetroWindowProps) {
+  const toneClass = tone === 'light' ? 'tone-light' : tone === 'dark' ? 'tone-dark' : '';
   return (
-    <div className={`retro-window ${className}`} data-testid={testId}>
+    <div className={`retro-window ${toneClass} ${className}`} data-testid={testId}>
       <div className="retro-titlebar flex items-center justify-between px-3 py-2">
         <span className="font-pixel text-[10px] font-bold uppercase tracking-widest text-black/90">
           {title}
@@ -68,6 +79,26 @@ export function Marquee({ items }: { items: string[] }) {
         </span>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme toggle                                                        */
+/* ------------------------------------------------------------------ */
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { mode, resolved, cycle } = useTheme();
+  const label = mode === 'auto' ? `AUTO:${resolved.toUpperCase()}` : mode.toUpperCase();
+  return (
+    <button
+      type="button"
+      onClick={cycle}
+      title="Cycle theme: dark → light → auto"
+      aria-label={`Theme ${label}. Click to change.`}
+      data-testid="theme-toggle"
+      className={`retro-btn ${compact ? '!px-2 !py-1.5 !text-[8px]' : '!px-2.5 !py-1.5 !text-[8px]'}`}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -127,14 +158,14 @@ export function RetroTabs({
             onClick={() => onChange(t.id)}
             className={`font-pixel text-[9px] uppercase tracking-widest px-3 py-2 border-2 transition-colors ${
               isActive
-                ? 'bg-arcade-green text-black border-arcade-green'
+                ? 'bg-arcade-green text-[rgb(var(--chrome-on-accent))] border-arcade-green'
                 : 'bg-arcade-panel text-arcade-muted border-arcade-border hover:text-arcade-green'
             }`}
           >
             {t.icon ? <span className="mr-1.5">{t.icon}</span> : null}
             {t.label}
             {typeof t.badge === 'number' && t.badge > 0 ? (
-              <span className="ml-1.5 px-1.5 bg-arcade-magenta text-black rounded-sm">{t.badge}</span>
+              <span className="ml-1.5 px-1.5 bg-arcade-magenta text-[rgb(var(--chrome-on-accent))] rounded-sm">{t.badge}</span>
             ) : null}
           </button>
         );

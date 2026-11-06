@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ConnectionStatus } from './ConnectionStatus';
-import { RetroButton } from './RetroUI';
+import { RetroButton, ThemeToggle } from './RetroUI';
 import { ConnectionStatusType, MkcStatus } from '../lib/types';
 
 interface RoomHeaderProps {
@@ -117,6 +117,8 @@ export function RoomHeader({
               DESTROY
             </button>
           )}
+
+          <ThemeToggle />
 
           <button
             onClick={onLeave}

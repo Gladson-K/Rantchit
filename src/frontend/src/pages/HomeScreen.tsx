@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCrypto } from '../hooks/useCrypto';
 import { useRoom } from '../hooks/useRoom';
 import { InviteModal } from '../components/InviteModal';
-import { Marquee, RetroButton, RetroWindow } from '../components/RetroUI';
+import { Marquee, RetroButton, RetroWindow, ThemeToggle } from '../components/RetroUI';
 import {
   EXPIRY_OPTIONS,
   DEFAULT_EXPIRY_MINUTES,
@@ -105,7 +105,10 @@ export function HomeScreen() {
               ZERO-KNOWLEDGE E2EE
             </span>
           </div>
-          <span className="font-pixel text-[8px] text-arcade-muted">v2.0 ARCADE</span>
+          <div className="flex items-center gap-2">
+            <span className="font-pixel text-[8px] text-arcade-muted">v2.0 ARCADE</span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -135,7 +138,7 @@ export function HomeScreen() {
 
         <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
           {/* Create */}
-          <RetroWindow title="Create Room" className="flex flex-col">
+          <RetroWindow title="Create Room" tone="light" className="flex flex-col">
             <div className="space-y-3.5">
               {error && (
                 <div className="p-3 border-2 border-arcade-red text-arcade-red text-xs font-term text-base">
@@ -245,7 +248,7 @@ export function HomeScreen() {
           </RetroWindow>
 
           {/* Join */}
-          <RetroWindow title="Join Room" className="flex flex-col">
+          <RetroWindow title="Join Room" tone="dark" className="flex flex-col">
             <div className="flex flex-col h-full">
               {joinError && (
                 <div className="mb-3 p-3 border-2 border-arcade-red text-arcade-red text-xs font-term text-base">
