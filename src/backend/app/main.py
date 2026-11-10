@@ -8,7 +8,7 @@ import uuid
 
 from .config import settings
 from .database import init_db
-from .endpoints import rooms, ws, health, meta
+from .endpoints import rooms, ws, health, meta, match, reports
 
 logging.basicConfig(
     level=getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO),
@@ -85,6 +85,8 @@ async def security_headers_middleware(request: Request, call_next):
 
 app.include_router(health.router)
 app.include_router(meta.router)
+app.include_router(match.router)
+app.include_router(reports.router)
 app.include_router(rooms.router)
 app.include_router(ws.router)
 

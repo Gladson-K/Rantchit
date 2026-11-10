@@ -99,6 +99,31 @@ paths:
                   - type: 'null'
                 type: object
                 title: Response Version Api V1 Version Get
+  /api/v1/report:
+    post:
+      tags:
+      - safety
+      summary: Create Report
+      operationId: create_report_api_v1_report_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/rooms:
     post:
       tags:
@@ -466,6 +491,40 @@ components:
       - checks
       - timestamp
       title: ReadyResponse
+    ReportCreate:
+      properties:
+        report_token:
+          type: string
+          maxLength: 200
+          minLength: 16
+          title: Report Token
+        reason:
+          type: string
+          enum:
+          - harassment
+          - spam
+          - illegal
+          - other
+          title: Reason
+      type: object
+      required:
+      - report_token
+      - reason
+      title: ReportCreate
+    ReportResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          default: accepted
+        report_id:
+          type: string
+          format: uuid
+          title: Report Id
+      type: object
+      required:
+      - report_id
+      title: ReportResponse
     RoomCreate:
       properties:
         room_secret_hash:

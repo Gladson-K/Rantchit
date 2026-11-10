@@ -18,7 +18,11 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8080",
         "http://127.0.0.1",
         "https://app.rantchit.example",
-        "https://app.veilchat.example"
+        "https://app.veilchat.example",
+        # Capacitor native shells (iOS custom scheme, Android localhost)
+        "capacitor://localhost",
+        "https://localhost",
+        "http://localhost"
     ]
     ROOM_DEFAULT_TTL_MINUTES: int = 60
     ROOM_MAX_TTL_MINUTES: int = 1440
@@ -41,7 +45,10 @@ class Settings(BaseSettings):
     WS_ALLOW_LOCALHOST_ORIGIN: bool = True
     TRUST_PROXY_HEADERS: bool = False
     ENABLE_DOCS: bool = True
-    QUICK_MATCH_ENABLED: bool = False
+    QUICK_MATCH_ENABLED: bool = True
+    MATCH_QUEUE_TIMEOUT_SECONDS: int = 120
+    MATCH_ROOM_TTL_MINUTES: int = 60
+    RATE_LIMIT_REPORTS_PER_HOUR: int = 20
     # Voice chat requires microphone access. `microphone=(self)` grants it to
     # same-origin documents (the SPA) while camera/geolocation stay disabled.
     PERMISSIONS_POLICY: str = "camera=(), microphone=(self), geolocation=()"

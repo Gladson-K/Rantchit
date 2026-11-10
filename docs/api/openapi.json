@@ -316,6 +316,51 @@
         "title": "ReadyResponse",
         "type": "object"
       },
+      "ReportCreate": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "harassment",
+              "spam",
+              "illegal",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_token": {
+            "maxLength": 200,
+            "minLength": 16,
+            "title": "Report Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_token",
+          "reason"
+        ],
+        "title": "ReportCreate",
+        "type": "object"
+      },
+      "ReportResponse": {
+        "properties": {
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "accepted",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "title": "ReportResponse",
+        "type": "object"
+      },
       "RoomCreate": {
         "properties": {
           "expires_in_minutes": {
@@ -569,6 +614,47 @@
         "summary": "Readiness",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/v1/report": {
+      "post": {
+        "operationId": "create_report_api_v1_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Report",
+        "tags": [
+          "safety"
         ]
       }
     },

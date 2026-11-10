@@ -252,6 +252,20 @@ pubkeys, and rate buckets — not for fan-out.
 **Status:** Documented. Single-instance is fine for the current 8-participant
 cap; revisit before scaling out.
 
+### 4.1 Quick Match pairing — S2 (single instance)
+
+`/ws/match` pairs two waiting sockets in process memory (a locked deque) and
+mints a throwaway room with two one-time join tokens. The plaintext room auth
+secret is generated, hashed and **discarded**; clients never need it and do the
+real key exchange (XBF-MKC) inside the room, so the relay still sees only
+ciphertext. Pairing state is not in Redis, so a second backend instance would
+need Redis pub/sub to match across nodes (same constraint as section 4).
+
+Safety: waiters are evicted immediately on disconnect (the socket receive is
+raced against the match event), the queue times out after
+`MATCH_QUEUE_TIMEOUT_SECONDS`, and each side gets a single-use `report_token`
+for `POST /api/v1/report` (reason enum only; no message content is ever read).
+
 ---
 
 ## 5. Test matrix
@@ -265,6 +279,8 @@ Automated (backend, `tests/test_relay_scale.py` + `tests/test_relay_extensions.p
 | Rate limits | per-IP signal budget exhausts and returns an error |
 | Relay | oversized frame rejection, unknown target error, alias roster |
 | Contract | `peer_list` key set pinned (`peer_id`/`alias`/`is_host`/`has_key`) so a rename fails CI instead of blanking the UI |
+| Quick Match | two strangers paired, distinct one-time tokens, both tokens join the same room and relay, token single-use, dead waiter evicted, queue timeout, disallowed origin rejected |
+| Reports | report token accepted once, replay/forged tokens rejected, invalid reason rejected, DB row stores only categorical metadata |
 
 Frontend: `npm run build` (strict `tsc`) is the type gate; the arcade and voice
 UI are additionally validated by an end-to-end WebSocket smoke test against the
@@ -309,3 +325,9 @@ real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
   `GIT_SHA` / `QUICK_MATCH_ENABLED` settings, Alembic wired for deploys
   (`scripts/migrate.py`, entrypoint, legacy-schema stamp), and generated
   `docs/api/openapi.{json,yaml}` (`python -m scripts.export_openapi`).
+- Quick Match backend: `/ws/match` pairing endpoint (`app/endpoints/match.py`),
+  in-process waiting deque with disconnect eviction + timeout, throwaway room
+  with two one-time join tokens, per-side single-use report tokens; migration
+  `002` adds the metadata-only `reports` table and `POST /api/v1/report`
+  (`app/endpoints/reports.py`); Capacitor origins added to the default allow
+  list; `tests/test_matchmaking.py`.

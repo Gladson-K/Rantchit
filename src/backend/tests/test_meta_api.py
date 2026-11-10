@@ -24,7 +24,7 @@ class TestMeta:
             assert body["protocol"]["name"] == "XBF-MKC"
             assert body["protocol"]["cipher"] == "AES-256-GCM"
             assert body["capabilities"]["e2ee"] is True
-            assert body["capabilities"]["quick_match"] is False
+            assert body["capabilities"]["quick_match"] == settings.QUICK_MATCH_ENABLED
             assert body["limits"]["room_max_participants"] == settings.ROOM_MAX_PARTICIPANTS_LIMIT
             assert body["limits"]["rate"]["join_per_minute"] == settings.RATE_LIMIT_JOIN_PER_MINUTE
             assert r.headers["cache-control"] == "no-cache"
