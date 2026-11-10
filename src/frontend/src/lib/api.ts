@@ -1,6 +1,6 @@
 import { Room, RoomInfo } from './types';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
 export async function createRoom(
   roomSecretHash: string,
@@ -79,6 +79,21 @@ export async function destroyRoom(roomId: string, roomSecret: string): Promise<v
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ detail: 'Failed to destroy room' }));
+    throw new Error(errorData.detail || `Server responded with ${response.status}`);
+  }
+}
+
+export type ReportReason = 'harassment' | 'spam' | 'illegal' | 'other';
+
+export async function submitReport(reportToken: string, reason: ReportReason): Promise<void> {
+  const response = await fetch(`${API_BASE}/api/v1/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ report_token: reportToken, reason })
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ detail: 'Failed to submit report' }));
     throw new Error(errorData.detail || `Server responded with ${response.status}`);
   }
 }

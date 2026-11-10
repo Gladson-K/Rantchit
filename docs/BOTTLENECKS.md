@@ -281,6 +281,7 @@ Automated (backend, `tests/test_relay_scale.py` + `tests/test_relay_extensions.p
 | Contract | `peer_list` key set pinned (`peer_id`/`alias`/`is_host`/`has_key`) so a rename fails CI instead of blanking the UI |
 | Quick Match | two strangers paired, distinct one-time tokens, both tokens join the same room and relay, token single-use, dead waiter evicted, queue timeout, disallowed origin rejected |
 | Reports | report token accepted once, replay/forged tokens rejected, invalid reason rejected, DB row stores only categorical metadata |
+| Quick Match UI (browser) | two tabs matched into the same `?match=1` room, both reach `CONFIRMED (2/2)`, stranger badge/banner shown, no INVITE/DESTROY, NEXT STRANGER requeues both into a new room, REPORT modal submits, zero console errors |
 
 Frontend: `npm run build` (strict `tsc`) is the type gate; the arcade and voice
 UI are additionally validated by an end-to-end WebSocket smoke test against the
@@ -331,3 +332,10 @@ real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
   `002` adds the metadata-only `reports` table and `POST /api/v1/report`
   (`app/endpoints/reports.py`); Capacitor origins added to the default allow
   list; `tests/test_matchmaking.py`.
+- Quick Match frontend: home panel + `M` hotkey, 18+ gate
+  (`AgeGateModal`, `rantchit_age_ok`), `/room/:id?match=1` join path that reads
+  the one-time token + KDF salt from `sessionStorage` (no URL secret), stranger
+  safety banner, NEXT STRANGER (auto-requeues from `location.state`) and REPORT
+  modal (`components/ReportModal.tsx`, `lib/match.ts`); the matched payload now
+  includes a shared `session_secret` salt while the AES key still comes from
+  in-room ECDH.

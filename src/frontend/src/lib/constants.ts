@@ -2,6 +2,13 @@ import { GameMeta } from './types';
 
 export const DEFAULT_EXPIRY_MINUTES = 60;
 
+/** sessionStorage/localStorage keys shared by Quick Match. */
+export const MATCH_SECRET_KEY = 'rantchit_match_secret';
+export const MATCH_TOKEN_KEY = 'rantchit_match_token';
+export const MATCH_REPORT_KEY = 'rantchit_match_report';
+export const MATCH_ROLE_KEY = 'rantchit_match_role';
+export const AGE_OK_KEY = 'rantchit_age_ok';
+
 export const EXPIRY_OPTIONS = [
   { label: '15 MINUTES', value: 15 },
   { label: '30 MINUTES', value: 30 },

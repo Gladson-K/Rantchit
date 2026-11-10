@@ -106,6 +106,11 @@ async def _establish(first: Waiter, second: Waiter) -> None:
     first_report = await _issue_report_token(room_id, first.peer_id, second.peer_id, first.ip_hash)
     second_report = await _issue_report_token(room_id, second.peer_id, first.peer_id, second.ip_hash)
 
+    # Shared KDF salt for the in-room XBF-MKC handshake. Knowing it is not
+    # enough to decrypt: the AES key still needs each side's ephemeral ECDH
+    # private key, which never leaves the client.
+    session_secret = secrets.token_urlsafe(32)
+
     safety = {
         "age_gate": True,
         "report_available": True,
@@ -119,6 +124,7 @@ async def _establish(first: Waiter, second: Waiter) -> None:
         "room_id": room_id,
         "token": first_token,
         "report_token": first_report,
+        "session_secret": session_secret,
         "role": "host",
         "expires_at": room.expires_at.isoformat(),
         "safety": safety,
@@ -129,6 +135,7 @@ async def _establish(first: Waiter, second: Waiter) -> None:
         "room_id": room_id,
         "token": second_token,
         "report_token": second_report,
+        "session_secret": session_secret,
         "role": "guest",
         "expires_at": room.expires_at.isoformat(),
         "safety": safety,

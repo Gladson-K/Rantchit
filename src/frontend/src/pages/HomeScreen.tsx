@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCrypto } from '../hooks/useCrypto';
 import { useRoom } from '../hooks/useRoom';
 import { InviteModal } from '../components/InviteModal';
+import { AgeGateModal } from '../components/AgeGateModal';
 import { Marquee, RetroButton, RetroWindow, ThemeToggle } from '../components/RetroUI';
 import {
   EXPIRY_OPTIONS,
   DEFAULT_EXPIRY_MINUTES,
   PARTICIPANT_OPTIONS,
   DEFAULT_MAX_PARTICIPANTS,
+  AGE_OK_KEY,
+  MATCH_SECRET_KEY,
+  MATCH_TOKEN_KEY,
+  MATCH_REPORT_KEY,
+  MATCH_ROLE_KEY,
 } from '../lib/constants';
+import { findMatch, MatchHandle, MatchQueueInfo } from '../lib/match';
+import { MatchState } from '../lib/types';
 
 const ADJECTIVES = ['Silent', 'Swift', 'Mystic', 'Cosmic', 'Shadow', 'Quantum', 'Hyper', 'Neon', 'Brave', 'Astral'];
 const NOUNS = ['Fox', 'Falcon', 'Wolf', 'Cipher', 'Vortex', 'Sentinel', 'Pulse', 'Specter', 'Mirage', 'Apex'];
@@ -18,6 +26,7 @@ type RoomMode = 'private' | 'lounge';
 
 export function HomeScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { crypto } = useCrypto();
   const { createRoom, loading, error } = useRoom();
 
@@ -34,6 +43,101 @@ export function HomeScreen() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [joinInput, setJoinInput] = useState('');
   const [joinError, setJoinError] = useState<string | null>(null);
+
+  const [matchState, setMatchState] = useState<MatchState>('idle');
+  const [matchError, setMatchError] = useState<string | null>(null);
+  const [matchInfo, setMatchInfo] = useState<MatchQueueInfo | null>(null);
+  const [matchElapsed, setMatchElapsed] = useState(0);
+  const [showAgeGate, setShowAgeGate] = useState(false);
+  const matchHandleRef = useRef<MatchHandle | null>(null);
+  const autoMatchedRef = useRef(false);
+
+  const beginQuickMatch = useCallback(() => {
+    if (matchHandleRef.current) return;
+    setMatchError(null);
+    setMatchInfo(null);
+    setMatchElapsed(0);
+    setMatchState('queued');
+    sessionStorage.setItem('rantchit_alias', alias);
+
+    const handle = findMatch((state, info) => {
+      setMatchState(state);
+      if (info) setMatchInfo(info);
+      if (typeof info?.elapsed === 'number') setMatchElapsed(info.elapsed);
+    });
+    matchHandleRef.current = handle;
+
+    handle.promise
+      .then((result) => {
+        sessionStorage.setItem(MATCH_SECRET_KEY, result.sessionSecret);
+        sessionStorage.setItem(MATCH_TOKEN_KEY, result.token);
+        sessionStorage.setItem(MATCH_REPORT_KEY, result.reportToken);
+        sessionStorage.setItem(MATCH_ROLE_KEY, result.role);
+        navigate(`/room/${result.roomId}?match=1`);
+      })
+      .catch((err: any) => {
+        setMatchError(err?.message || 'Matchmaking failed. Try again.');
+      })
+      .finally(() => {
+        matchHandleRef.current = null;
+      });
+  }, [alias, navigate]);
+
+  const requestQuickMatch = useCallback(() => {
+    if (matchState === 'queued' || matchHandleRef.current) return;
+    if (localStorage.getItem(AGE_OK_KEY) !== '1') {
+      setShowAgeGate(true);
+      return;
+    }
+    beginQuickMatch();
+  }, [beginQuickMatch, matchState]);
+
+  const cancelQuickMatch = useCallback(() => {
+    matchHandleRef.current?.cancel();
+    matchHandleRef.current = null;
+    setMatchState('idle');
+    setMatchInfo(null);
+    setMatchElapsed(0);
+  }, []);
+
+  // "M" opens Quick Match unless the user is typing.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (typing) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'm' || event.key === 'M') {
+        event.preventDefault();
+        requestQuickMatch();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [requestQuickMatch]);
+
+  // NEXT STRANGER returns home with { quickMatch: true }.
+  useEffect(() => {
+    if (autoMatchedRef.current) return;
+    if ((location.state as any)?.quickMatch) {
+      autoMatchedRef.current = true;
+      window.history.replaceState({}, document.title);
+      requestQuickMatch();
+    }
+  }, [location.state, requestQuickMatch]);
+
+  useEffect(() => {
+    if (matchState !== 'queued') return;
+    const timer = window.setInterval(() => setMatchElapsed((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [matchState]);
+
+  useEffect(() => () => matchHandleRef.current?.cancel(), []);
 
   const generateNewAlias = () => {
     const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
@@ -134,6 +238,69 @@ export function HomeScreen() {
             End-to-end encrypted rooms with built-in voice chat and a retro arcade. No sign-ups, no message
             history, one-click room destruction.
           </p>
+        </div>
+
+        <div className="w-full max-w-4xl mb-5">
+          <RetroWindow
+            title="Quick Match"
+            tone="dark"
+            right={
+              <span className="font-pixel text-[7px] text-black/70 tracking-widest">
+                RANDOM STRANGER
+              </span>
+            }
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+              <div className="space-y-1.5">
+                <p className="text-sm text-arcade-text font-term text-base leading-relaxed">
+                  Get paired with a random stranger for encrypted chat, voice, and arcade games.
+                  Nothing is stored after the room expires.
+                </p>
+                <p className="text-[11px] text-arcade-muted font-term text-base">
+                  18+ only. Press <span className="text-arcade-yellow">M</span> anywhere to search.
+                  The server never sees plaintext and cannot moderate conversations.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 w-full sm:w-56 shrink-0">
+                {matchState === 'queued' ? (
+                  <RetroButton
+                    type="button"
+                    variant="red"
+                    onClick={cancelQuickMatch}
+                    className="w-full !py-3"
+                    data-testid="quick-match-cancel"
+                  >
+                    CANCEL SEARCH ({matchElapsed}s)
+                  </RetroButton>
+                ) : (
+                  <RetroButton
+                    type="button"
+                    variant="magenta"
+                    onClick={requestQuickMatch}
+                    disabled={loading}
+                    className="w-full !py-3"
+                    data-testid="quick-match-btn"
+                  >
+                    FIND A STRANGER
+                  </RetroButton>
+                )}
+                <span className="text-[10px] font-term text-base text-arcade-muted text-center">
+                  {matchState === 'queued'
+                    ? matchInfo?.position
+                      ? `QUEUED #${matchInfo.position}`
+                      : 'SEARCHING THE ARCADE...'
+                    : 'E2EE - EPHEMERAL - REPORTABLE'}
+                </span>
+              </div>
+            </div>
+
+            {matchError && (
+              <div className="mt-3 p-2.5 border-2 border-arcade-red text-arcade-red text-xs font-term text-base">
+                {matchError}
+              </div>
+            )}
+          </RetroWindow>
         </div>
 
         <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
@@ -312,6 +479,16 @@ export function HomeScreen() {
           RANTCHIT — ZERO-KNOWLEDGE EPHEMERAL MESSAGING PLATFORM
         </span>
       </footer>
+
+      <AgeGateModal
+        isOpen={showAgeGate}
+        onClose={() => setShowAgeGate(false)}
+        onConfirm={() => {
+          localStorage.setItem(AGE_OK_KEY, '1');
+          setShowAgeGate(false);
+          beginQuickMatch();
+        }}
+      />
 
       {createdInviteUrl && (
         <InviteModal

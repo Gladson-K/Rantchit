@@ -17,6 +17,9 @@ interface RoomHeaderProps {
   onOpenInvite?: () => void;
   onDestroy: () => void;
   onLeave: () => void;
+  isMatch?: boolean;
+  onNextStranger?: () => void;
+  onReport?: () => void;
 }
 
 export function RoomHeader({
@@ -32,7 +35,10 @@ export function RoomHeader({
   onOpenVerify,
   onOpenInvite,
   onDestroy,
-  onLeave
+  onLeave,
+  isMatch = false,
+  onNextStranger,
+  onReport
 }: RoomHeaderProps) {
   const [showConfirmDestroy, setShowConfirmDestroy] = useState(false);
 
@@ -45,6 +51,11 @@ export function RoomHeader({
             <span className="font-pixel text-[7px] px-1.5 py-0.5 border-2 border-arcade-cyan text-arcade-cyan">
               E2EE
             </span>
+            {isMatch && (
+              <span className="font-pixel text-[7px] px-1.5 py-0.5 border-2 border-arcade-magenta text-arcade-magenta">
+                STRANGER
+              </span>
+            )}
           </div>
           {roomId && (
             <span className="font-mono text-[10px] text-arcade-muted hidden sm:inline">
@@ -86,11 +97,27 @@ export function RoomHeader({
             </button>
           )}
 
-          {onOpenInvite && (
+          {!isMatch && onOpenInvite && (
             <RetroButton onClick={onOpenInvite}>INVITE</RetroButton>
           )}
 
-          {showConfirmDestroy ? (
+          {isMatch && onReport && (
+            <button
+              onClick={onReport}
+              title="Report this stranger (no message content is sent)"
+              className="retro-btn retro-btn-red"
+            >
+              REPORT
+            </button>
+          )}
+
+          {isMatch && onNextStranger && (
+            <RetroButton variant="magenta" onClick={onNextStranger}>
+              NEXT STRANGER
+            </RetroButton>
+          )}
+
+          {!isMatch && (showConfirmDestroy ? (
             <div className="flex items-center gap-1 border-2 border-arcade-red bg-arcade-deep p-0.5">
               <RetroButton
                 variant="red"
@@ -116,7 +143,7 @@ export function RoomHeader({
             >
               DESTROY
             </button>
-          )}
+          ))}
 
           <ThemeToggle />
 

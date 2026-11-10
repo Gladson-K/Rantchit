@@ -9,6 +9,7 @@ import { ChatMessage } from '../components/ChatMessage';
 import { ChatInput } from '../components/ChatInput';
 import { VerificationModal } from '../components/VerificationModal';
 import { InviteModal } from '../components/InviteModal';
+import { ReportModal } from '../components/ReportModal';
 import { ParticipantList } from '../components/ParticipantList';
 import { VoicePanel } from '../components/VoicePanel';
 import { GamesPanel } from '../components/GamesPanel';
@@ -16,6 +17,12 @@ import { RetroTabs, TabDef } from '../components/RetroUI';
 import { generateSASFromTranscript } from '../lib/sas';
 import { normalizePeers } from '../lib/peers';
 import { monitorStream, VoiceCall, hasTurnConfigured } from '../lib/webrtc';
+import {
+  MATCH_SECRET_KEY,
+  MATCH_TOKEN_KEY,
+  MATCH_REPORT_KEY,
+  MATCH_ROLE_KEY,
+} from '../lib/constants';
 import {
   ChatMessage as MessageType,
   MkcStatus,
@@ -62,6 +69,12 @@ export function RoomScreen() {
   const [roster, setRoster] = useState<Peer[]>([]);
   const [selfId, setSelfId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('chat');
+  const [showReportModal, setShowReportModal] = useState(false);
+
+  const isMatchMode = useMemo(
+    () => new URLSearchParams(location.search).get('match') === '1',
+    [location.search]
+  );
 
   const [voiceState, setVoiceState] = useState<VoiceState>('idle');
   const [muted, setMuted] = useState(false);
@@ -81,6 +94,7 @@ export function RoomScreen() {
   const mkcRef = useRef<MkcStatus>('pending');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isJoinedRef = useRef(false);
+  const matchReportTokenRef = useRef<string | null>(null);
 
   const rosterRef = useRef<Peer[]>([]);
   const selfIdRef = useRef<string | null>(null);
@@ -369,21 +383,29 @@ export function RoomScreen() {
   /* ------------------------------------------------------------------ */
   useEffect(() => {
     const hashSecret = location.hash.replace('#', '').trim();
-    if (!hashSecret) {
+    const matchSecret = isMatchMode
+      ? (sessionStorage.getItem(MATCH_SECRET_KEY) || '').trim()
+      : '';
+    const secret = hashSecret || matchSecret;
+
+    if (!secret) {
       navigate('/error', {
         state: {
-          title: 'Missing Encryption Key',
-          message: 'The URL fragment (#secret) is missing. The room cannot be decrypted without the secret key.'
+          title: isMatchMode ? 'Match Expired' : 'Missing Encryption Key',
+          message: isMatchMode
+            ? 'This Quick Match session is no longer available. Return home and start a new match.'
+            : 'The URL fragment (#secret) is missing. The room cannot be decrypted without the secret key.'
         }
       });
       return;
     }
-    roomSecretRef.current = hashSecret;
-    crypto.setRoomSecret(hashSecret);
+
+    roomSecretRef.current = secret;
+    crypto.setRoomSecret(secret);
     crypto.getRoomSecretHash().then(hash => {
       secretHashRef.current = hash;
     });
-  }, [location, crypto, navigate]);
+  }, [location, isMatchMode, crypto, navigate]);
 
   useEffect(() => {
     if (!roomId || isJoinedRef.current) return;
@@ -410,7 +432,18 @@ export function RoomScreen() {
         const pubKey = await initCrypto();
         publicKeyRef.current = pubKey;
 
-        const token = await getJoinToken(roomId!, roomSecretRef.current);
+        const token = isMatchMode
+          ? (sessionStorage.getItem(MATCH_TOKEN_KEY) || '')
+          : await getJoinToken(roomId!, roomSecretRef.current);
+
+        if (!token) {
+          throw new Error('This match token was already used. Start a new Quick Match.');
+        }
+
+        if (isMatchMode) {
+          sessionStorage.removeItem(MATCH_TOKEN_KEY);
+          matchReportTokenRef.current = sessionStorage.getItem(MATCH_REPORT_KEY);
+        }
 
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsBase =
@@ -434,7 +467,7 @@ export function RoomScreen() {
     }
 
     joinRoomFlow();
-  }, [roomId, initCrypto, getRoomInfo, getJoinToken, connectWS, handleWsMessage, navigate]);
+  }, [roomId, isMatchMode, initCrypto, getRoomInfo, getJoinToken, connectWS, handleWsMessage, navigate]);
 
   /* ------------------------------------------------------------------ */
   /* Messaging                                                           */
@@ -567,7 +600,26 @@ export function RoomScreen() {
   /* ------------------------------------------------------------------ */
   /* Room lifecycle                                                      */
   /* ------------------------------------------------------------------ */
+  const clearMatchSession = useCallback(() => {
+    sessionStorage.removeItem(MATCH_SECRET_KEY);
+    sessionStorage.removeItem(MATCH_TOKEN_KEY);
+    sessionStorage.removeItem(MATCH_REPORT_KEY);
+    sessionStorage.removeItem(MATCH_ROLE_KEY);
+    matchReportTokenRef.current = null;
+  }, []);
+
+  const handleNextStranger = () => {
+    stopVoice();
+    closeWS();
+    clearMatchSession();
+    navigate('/', { replace: true, state: { quickMatch: true } });
+  };
+
   const handleDestroyRoom = async () => {
+    if (isMatchMode) {
+      handleNextStranger();
+      return;
+    }
     stopVoice();
     try {
       sendWS({ type: 'destroy' });
@@ -586,6 +638,7 @@ export function RoomScreen() {
     stopVoice();
     sendWS({ type: 'leave' });
     closeWS();
+    if (isMatchMode) clearMatchSession();
     navigate('/', { replace: true });
   };
 
@@ -613,10 +666,28 @@ export function RoomScreen() {
         isVerified={isPeerVerified}
         mkcStatus={mkcStatus}
         onOpenVerify={() => setShowVerifyModal(true)}
-        onOpenInvite={() => setShowInviteModal(true)}
+        onOpenInvite={isMatchMode ? undefined : () => setShowInviteModal(true)}
         onDestroy={handleDestroyRoom}
         onLeave={handleLeaveRoom}
+        isMatch={isMatchMode}
+        onNextStranger={handleNextStranger}
+        onReport={() => setShowReportModal(true)}
       />
+
+      {isMatchMode && (
+        <div className="bg-arcade-magenta/10 border-b-3 border-arcade-magenta px-4 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <p className="font-pixel text-[8px] text-arcade-magenta uppercase tracking-wider text-center">
+            Stranger chat - never share personal info. Encrypted end-to-end, not moderated.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowReportModal(true)}
+            className="retro-btn retro-btn-red !px-2.5 !py-1 !text-[8px]"
+          >
+            REPORT
+          </button>
+        </div>
+      )}
 
       {mkcStatus === 'failed' && (
         <div
@@ -739,11 +810,23 @@ export function RoomScreen() {
         participantCount={participantCount}
       />
 
-      <InviteModal
-        isOpen={showInviteModal}
-        onClose={() => setShowInviteModal(false)}
-        inviteUrl={inviteUrl}
-        maxParticipants={maxParticipants}
+      {!isMatchMode && (
+        <InviteModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
+          inviteUrl={inviteUrl}
+          maxParticipants={maxParticipants}
+        />
+      )}
+
+      <ReportModal
+        isOpen={showReportModal}
+        reportToken={matchReportTokenRef.current}
+        onClose={() => setShowReportModal(false)}
+        onReported={() => {
+          matchReportTokenRef.current = null;
+          sessionStorage.removeItem(MATCH_REPORT_KEY);
+        }}
       />
     </div>
   );

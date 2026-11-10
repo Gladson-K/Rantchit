@@ -51,6 +51,8 @@ class TestPairing:
         assert first["token"] != second["token"]
         assert first["report_token"] != second["report_token"]
         assert {first["role"], second["role"]} == {"host", "guest"}
+        assert first["session_secret"] == second["session_secret"]
+        assert len(first["session_secret"]) >= 40
         assert first["safety"]["report_available"] is True
         assert first["safety"]["max_participants"] == 2
 

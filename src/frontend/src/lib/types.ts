@@ -96,3 +96,14 @@ export interface VoicePeerState {
   muted: boolean;
   connected: boolean;
 }
+
+export interface MatchResult {
+  roomId: string;
+  token: string;
+  reportToken: string;
+  sessionSecret: string;
+  role: 'host' | 'guest';
+  expiresAt: string;
+}
+
+export type MatchState = 'idle' | 'queued' | 'matched' | 'timeout' | 'error';
