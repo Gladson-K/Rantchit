@@ -1,0 +1,934 @@
+{
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "properties": {
+          "arcade": {
+            "title": "Arcade",
+            "type": "boolean"
+          },
+          "e2ee": {
+            "title": "E2Ee",
+            "type": "boolean"
+          },
+          "multi_participant": {
+            "title": "Multi Participant",
+            "type": "boolean"
+          },
+          "pwa": {
+            "title": "Pwa",
+            "type": "boolean"
+          },
+          "quick_match": {
+            "title": "Quick Match",
+            "type": "boolean"
+          },
+          "voice": {
+            "title": "Voice",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "e2ee",
+          "voice",
+          "arcade",
+          "quick_match",
+          "multi_participant",
+          "pwa"
+        ],
+        "title": "Capabilities",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "postgres": {
+            "title": "Postgres",
+            "type": "string"
+          },
+          "redis": {
+            "title": "Redis",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "postgres",
+          "redis",
+          "timestamp"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "JoinTokenRequest": {
+        "properties": {
+          "room_secret": {
+            "description": "Actual room secret sent over TLS",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Room Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_secret"
+        ],
+        "title": "JoinTokenRequest",
+        "type": "object"
+      },
+      "JoinTokenResponse": {
+        "properties": {
+          "expires_in_seconds": {
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expires_in_seconds"
+        ],
+        "title": "JoinTokenResponse",
+        "type": "object"
+      },
+      "Limits": {
+        "properties": {
+          "game_max_bytes": {
+            "title": "Game Max Bytes",
+            "type": "integer"
+          },
+          "message_max_bytes": {
+            "title": "Message Max Bytes",
+            "type": "integer"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/RateLimits"
+          },
+          "room_default_participants": {
+            "title": "Room Default Participants",
+            "type": "integer"
+          },
+          "room_default_ttl_minutes": {
+            "title": "Room Default Ttl Minutes",
+            "type": "integer"
+          },
+          "room_max_participants": {
+            "title": "Room Max Participants",
+            "type": "integer"
+          },
+          "room_max_ttl_minutes": {
+            "title": "Room Max Ttl Minutes",
+            "type": "integer"
+          },
+          "signal_max_bytes": {
+            "title": "Signal Max Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "room_default_ttl_minutes",
+          "room_max_ttl_minutes",
+          "room_default_participants",
+          "room_max_participants",
+          "message_max_bytes",
+          "signal_max_bytes",
+          "game_max_bytes",
+          "rate"
+        ],
+        "title": "Limits",
+        "type": "object"
+      },
+      "MetaResponse": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "git_sha": {
+            "title": "Git Sha",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/ProtocolInfo"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "version",
+          "api_version",
+          "git_sha",
+          "protocol",
+          "capabilities",
+          "limits",
+          "server_time"
+        ],
+        "title": "MetaResponse",
+        "type": "object"
+      },
+      "ProtocolInfo": {
+        "properties": {
+          "cipher": {
+            "title": "Cipher",
+            "type": "string"
+          },
+          "key_agreement": {
+            "title": "Key Agreement",
+            "type": "string"
+          },
+          "key_derivation": {
+            "title": "Key Derivation",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sas": {
+            "title": "Sas",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "key_agreement",
+          "key_derivation",
+          "cipher",
+          "sas"
+        ],
+        "title": "ProtocolInfo",
+        "type": "object"
+      },
+      "RateLimits": {
+        "properties": {
+          "create_per_hour": {
+            "title": "Create Per Hour",
+            "type": "integer"
+          },
+          "destroy_per_hour": {
+            "title": "Destroy Per Hour",
+            "type": "integer"
+          },
+          "games_per_minute": {
+            "title": "Games Per Minute",
+            "type": "integer"
+          },
+          "join_per_minute": {
+            "title": "Join Per Minute",
+            "type": "integer"
+          },
+          "messages_per_minute": {
+            "title": "Messages Per Minute",
+            "type": "integer"
+          },
+          "signals_per_minute": {
+            "title": "Signals Per Minute",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "create_per_hour",
+          "messages_per_minute",
+          "signals_per_minute",
+          "games_per_minute",
+          "join_per_minute",
+          "destroy_per_hour"
+        ],
+        "title": "RateLimits",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "checks",
+          "timestamp"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "ReportCreate": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "harassment",
+              "spam",
+              "illegal",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_token": {
+            "maxLength": 200,
+            "minLength": 16,
+            "title": "Report Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_token",
+          "reason"
+        ],
+        "title": "ReportCreate",
+        "type": "object"
+      },
+      "ReportResponse": {
+        "properties": {
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "accepted",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "title": "ReportResponse",
+        "type": "object"
+      },
+      "RoomCreate": {
+        "properties": {
+          "expires_in_minutes": {
+            "default": 60,
+            "description": "Expiration time in minutes (1 to 1440)",
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Expires In Minutes",
+            "type": "integer"
+          },
+          "max_participants": {
+            "default": 2,
+            "description": "Host-defined participant cap (server clamps to its configured limit)",
+            "maximum": 64.0,
+            "minimum": 2.0,
+            "title": "Max Participants",
+            "type": "integer"
+          },
+          "room_secret_hash": {
+            "description": "SHA-256 hex of the room secret",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Room Secret Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_secret_hash"
+        ],
+        "title": "RoomCreate",
+        "type": "object"
+      },
+      "RoomDestroyRequest": {
+        "properties": {
+          "room_secret": {
+            "description": "Room secret required to authorize destruction",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Room Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_secret"
+        ],
+        "title": "RoomDestroyRequest",
+        "type": "object"
+      },
+      "RoomInfoResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "is_expired": {
+            "default": false,
+            "title": "Is Expired",
+            "type": "boolean"
+          },
+          "max_participants": {
+            "default": 2,
+            "title": "Max Participants",
+            "type": "integer"
+          },
+          "participant_count": {
+            "default": 0,
+            "title": "Participant Count",
+            "type": "integer"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_id",
+          "status",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "RoomInfoResponse",
+        "type": "object"
+      },
+      "RoomResponse": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "max_participants": {
+            "default": 2,
+            "title": "Max Participants",
+            "type": "integer"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_id",
+          "expires_at"
+        ],
+        "title": "RoomResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Privacy-preserving, zero-knowledge ephemeral 1-on-1 chat relay API",
+    "title": "Rantchit API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Root"
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "operationId": "api_meta_api_v1_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Api Meta",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "operationId": "readiness_api_v1_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/report": {
+      "post": {
+        "operationId": "create_report_api_v1_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Report",
+        "tags": [
+          "safety"
+        ]
+      }
+    },
+    "/api/v1/rooms": {
+      "post": {
+        "operationId": "create_room_api_v1_rooms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Room",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}": {
+      "get": {
+        "operationId": "get_room_info_api_v1_rooms__room_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomInfoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Room Info",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/destroy": {
+      "post": {
+        "operationId": "destroy_room_api_v1_rooms__room_id__destroy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomDestroyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Destroy Room",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/join-token": {
+      "post": {
+        "operationId": "get_join_token_api_v1_rooms__room_id__join_token_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Join Token",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/version": {
+      "get": {
+        "operationId": "version_api_v1_version_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "title": "Response Version Api V1 Version Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Version",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "readiness_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "meta"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,647 @@
+openapi: 3.1.0
+info:
+  title: Rantchit API
+  description: Privacy-preserving, zero-knowledge ephemeral 1-on-1 chat relay API
+  version: 1.0.0
+paths:
+  /api/v1/health:
+    get:
+      tags:
+      - health
+      summary: Health Check
+      operationId: health_check_api_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /health:
+    get:
+      tags:
+      - health
+      summary: Health Check
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/v1/meta:
+    get:
+      tags:
+      - meta
+      summary: Api Meta
+      operationId: api_meta_api_v1_meta_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaResponse'
+  /api/v1/ready:
+    get:
+      tags:
+      - meta
+      summary: Readiness
+      operationId: readiness_api_v1_ready_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+  /ready:
+    get:
+      tags:
+      - meta
+      summary: Readiness
+      operationId: readiness_ready_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+  /api/v1/version:
+    get:
+      tags:
+      - meta
+      summary: Version
+      operationId: version_api_v1_version_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  anyOf:
+                  - type: string
+                  - type: 'null'
+                type: object
+                title: Response Version Api V1 Version Get
+  /api/v1/report:
+    post:
+      tags:
+      - safety
+      summary: Create Report
+      operationId: create_report_api_v1_report_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/rooms:
+    post:
+      tags:
+      - rooms
+      summary: Create Room
+      operationId: create_room_api_v1_rooms_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/rooms/{room_id}:
+    get:
+      tags:
+      - rooms
+      summary: Get Room Info
+      operationId: get_room_info_api_v1_rooms__room_id__get
+      parameters:
+      - name: room_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Room Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomInfoResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/rooms/{room_id}/join-token:
+    post:
+      tags:
+      - rooms
+      summary: Get Join Token
+      operationId: get_join_token_api_v1_rooms__room_id__join_token_post
+      parameters:
+      - name: room_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Room Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinTokenRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinTokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/rooms/{room_id}/destroy:
+    post:
+      tags:
+      - rooms
+      summary: Destroy Room
+      operationId: destroy_room_api_v1_rooms__room_id__destroy_post
+      parameters:
+      - name: room_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Room Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomDestroyRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /:
+    get:
+      summary: Root
+      operationId: root__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    Capabilities:
+      properties:
+        e2ee:
+          type: boolean
+          title: E2Ee
+        voice:
+          type: boolean
+          title: Voice
+        arcade:
+          type: boolean
+          title: Arcade
+        quick_match:
+          type: boolean
+          title: Quick Match
+        multi_participant:
+          type: boolean
+          title: Multi Participant
+        pwa:
+          type: boolean
+          title: Pwa
+      type: object
+      required:
+      - e2ee
+      - voice
+      - arcade
+      - quick_match
+      - multi_participant
+      - pwa
+      title: Capabilities
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        postgres:
+          type: string
+          title: Postgres
+        redis:
+          type: string
+          title: Redis
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+      - status
+      - postgres
+      - redis
+      - timestamp
+      title: HealthResponse
+    JoinTokenRequest:
+      properties:
+        room_secret:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Room Secret
+          description: Actual room secret sent over TLS
+      type: object
+      required:
+      - room_secret
+      title: JoinTokenRequest
+    JoinTokenResponse:
+      properties:
+        token:
+          type: string
+          title: Token
+        expires_in_seconds:
+          type: integer
+          title: Expires In Seconds
+      type: object
+      required:
+      - token
+      - expires_in_seconds
+      title: JoinTokenResponse
+    Limits:
+      properties:
+        room_default_ttl_minutes:
+          type: integer
+          title: Room Default Ttl Minutes
+        room_max_ttl_minutes:
+          type: integer
+          title: Room Max Ttl Minutes
+        room_default_participants:
+          type: integer
+          title: Room Default Participants
+        room_max_participants:
+          type: integer
+          title: Room Max Participants
+        message_max_bytes:
+          type: integer
+          title: Message Max Bytes
+        signal_max_bytes:
+          type: integer
+          title: Signal Max Bytes
+        game_max_bytes:
+          type: integer
+          title: Game Max Bytes
+        rate:
+          $ref: '#/components/schemas/RateLimits'
+      type: object
+      required:
+      - room_default_ttl_minutes
+      - room_max_ttl_minutes
+      - room_default_participants
+      - room_max_participants
+      - message_max_bytes
+      - signal_max_bytes
+      - game_max_bytes
+      - rate
+      title: Limits
+    MetaResponse:
+      properties:
+        service:
+          type: string
+          title: Service
+        version:
+          type: string
+          title: Version
+        api_version:
+          type: string
+          title: Api Version
+        git_sha:
+          type: string
+          title: Git Sha
+        protocol:
+          $ref: '#/components/schemas/ProtocolInfo'
+        capabilities:
+          $ref: '#/components/schemas/Capabilities'
+        limits:
+          $ref: '#/components/schemas/Limits'
+        server_time:
+          type: string
+          format: date-time
+          title: Server Time
+      type: object
+      required:
+      - service
+      - version
+      - api_version
+      - git_sha
+      - protocol
+      - capabilities
+      - limits
+      - server_time
+      title: MetaResponse
+    ProtocolInfo:
+      properties:
+        name:
+          type: string
+          title: Name
+        version:
+          type: integer
+          title: Version
+        key_agreement:
+          type: string
+          title: Key Agreement
+        key_derivation:
+          type: string
+          title: Key Derivation
+        cipher:
+          type: string
+          title: Cipher
+        sas:
+          type: string
+          title: Sas
+      type: object
+      required:
+      - name
+      - version
+      - key_agreement
+      - key_derivation
+      - cipher
+      - sas
+      title: ProtocolInfo
+    RateLimits:
+      properties:
+        create_per_hour:
+          type: integer
+          title: Create Per Hour
+        messages_per_minute:
+          type: integer
+          title: Messages Per Minute
+        signals_per_minute:
+          type: integer
+          title: Signals Per Minute
+        games_per_minute:
+          type: integer
+          title: Games Per Minute
+        join_per_minute:
+          type: integer
+          title: Join Per Minute
+        destroy_per_hour:
+          type: integer
+          title: Destroy Per Hour
+      type: object
+      required:
+      - create_per_hour
+      - messages_per_minute
+      - signals_per_minute
+      - games_per_minute
+      - join_per_minute
+      - destroy_per_hour
+      title: RateLimits
+    ReadyResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        version:
+          type: string
+          title: Version
+        checks:
+          additionalProperties:
+            type: string
+          type: object
+          title: Checks
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+      - status
+      - version
+      - checks
+      - timestamp
+      title: ReadyResponse
+    ReportCreate:
+      properties:
+        report_token:
+          type: string
+          maxLength: 200
+          minLength: 16
+          title: Report Token
+        reason:
+          type: string
+          enum:
+          - harassment
+          - spam
+          - illegal
+          - other
+          title: Reason
+      type: object
+      required:
+      - report_token
+      - reason
+      title: ReportCreate
+    ReportResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          default: accepted
+        report_id:
+          type: string
+          format: uuid
+          title: Report Id
+      type: object
+      required:
+      - report_id
+      title: ReportResponse
+    RoomCreate:
+      properties:
+        room_secret_hash:
+          type: string
+          maxLength: 64
+          minLength: 64
+          pattern: ^[0-9a-f]{64}$
+          title: Room Secret Hash
+          description: SHA-256 hex of the room secret
+        expires_in_minutes:
+          type: integer
+          maximum: 1440.0
+          minimum: 1.0
+          title: Expires In Minutes
+          description: Expiration time in minutes (1 to 1440)
+          default: 60
+        max_participants:
+          type: integer
+          maximum: 64.0
+          minimum: 2.0
+          title: Max Participants
+          description: Host-defined participant cap (server clamps to its configured
+            limit)
+          default: 2
+      type: object
+      required:
+      - room_secret_hash
+      title: RoomCreate
+    RoomDestroyRequest:
+      properties:
+        room_secret:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Room Secret
+          description: Room secret required to authorize destruction
+      type: object
+      required:
+      - room_secret
+      title: RoomDestroyRequest
+    RoomInfoResponse:
+      properties:
+        room_id:
+          type: string
+          format: uuid
+          title: Room Id
+        status:
+          type: string
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        max_participants:
+          type: integer
+          title: Max Participants
+          default: 2
+        participant_count:
+          type: integer
+          title: Participant Count
+          default: 0
+        is_expired:
+          type: boolean
+          title: Is Expired
+          default: false
+      type: object
+      required:
+      - room_id
+      - status
+      - created_at
+      - expires_at
+      title: RoomInfoResponse
+    RoomResponse:
+      properties:
+        room_id:
+          type: string
+          format: uuid
+          title: Room Id
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        max_participants:
+          type: integer
+          title: Max Participants
+          default: 2
+        status:
+          type: string
+          title: Status
+          default: active
+      type: object
+      required:
+      - room_id
+      - expires_at
+      title: RoomResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
