@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-10",
+  "games": [
+    {
+      "id": "ruffle-logo",
+      "title": "RUFFLE LOGO",
+      "author": "Ruffle contributors",
+      "credit_url": "https://ruffle.rs",
+      "license": "MIT OR Apache-2.0",
+      "runtime": "flash",
+      "players": "DEMO",
+      "description": "The Ruffle logo animation, bundled as a smoke test for the self-hosted Flash runtime.",
+      "url": "/games/ruffle-logo.swf",
+      "sha256": "305b3199ea4d09446b287025178fb1cf06bd0e3d816653d86f541a3038451450"
+    }
+  ]
+}

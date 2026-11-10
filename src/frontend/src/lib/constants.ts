@@ -63,6 +63,15 @@ export const EXTERNAL_GAME_HOSTS = [
  */
 export const RUFFLE_URL = '/ruffle/ruffle.js';
 
+/** Vendored Ruffle release (see `public/ruffle/VERSION.json`). */
+export const RUFFLE_VERSION = '0.7.1';
+
+/** Curated list of legally redistributable `.swf` titles. */
+export const FLASH_CATALOG_URL = '/games/catalog.json';
+
+/** Refuse absurd local `.swf` files before handing them to the runtime. */
+export const MAX_SWF_BYTES = 32 * 1024 * 1024;
+
 export const GAME_CATALOG: GameMeta[] = [
   {
     id: 'snake',

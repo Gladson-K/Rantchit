@@ -171,13 +171,16 @@ emulator.
 
 **Fixed:** `RuffleFlash` (`src/frontend/src/components/games/RuffleFlash.tsx`)
 loads the **self-hosted** Ruffle runtime from `RUFFLE_URL`
-(`/ruffle/ruffle.js`) and plays either a bundled `/games/*.swf` or an
-allow-listed https `.swf`. It never pulls Ruffle from a third-party CDN, so it
-satisfies `script-src 'self'`.
+(`/ruffle/ruffle.js`) and plays a curated `/games/*.swf`, an allow-listed https
+`.swf`, or a local file decoded from a `blob:` URL (never uploaded). It never
+pulls Ruffle from a third-party CDN, so it satisfies `script-src 'self'`.
 
-**Install step (documented, required):** copy a Ruffle release into
-`src/frontend/public/ruffle/` (`ruffle.js` + `*.wasm`). Until then the panel
-shows a setup hint instead of a blank screen.
+**Fixed:** Ruffle **0.7.1** is now vendored in
+`src/frontend/public/ruffle/` (release artifacts + checksums in `VERSION.json`,
+licenses beside it) instead of an install-time step. The Flash Vault shows a
+curated catalog (`public/games/catalog.json`, validated by
+`lib/flashCatalog.ts`), a manual URL loader, and a local-file picker.
+`connect-src` gained `blob:` so local `.swf` files can be fetched by the player.
 
 ### 2.4 Untrusted game code must stay isolated from crypto state — S1 (fixed)
 Game/frame code must never reach the room secret, derived session key, or our
@@ -190,8 +193,15 @@ sent to the relay or to any frame.
 
 ### 2.5 Licensing / bundling of `.swf` titles — S3 (documented)
 Shipping commercial `.swf` files may violate their license. Bundle only
-public-domain / freely-licensed titles (e.g. from the Internet Archive's
-collections) and keep attribution.
+public-domain / freely-licensed titles and keep attribution.
+
+**Fixed (policy + tooling):** `LICENSES.md` documents Ruffle's MIT/Apache-2.0
+terms and the catalog rule (permissive license, author credit, per-entry
+`license`/`sha256`). `public/games/catalog.json` is validated at runtime so a
+malformed or off-origin entry is dropped; the first bundled title is the
+Ruffle logo demo (MIT/Apache-2.0). Commercial and source-only/no-derivatives
+packs (Retrocade, EvidentlyCube, Flashpoint, Armor Games) are explicitly
+excluded. Archive.org embeds remain links, never stored copies.
 
 ---
 
@@ -282,6 +292,7 @@ Automated (backend, `tests/test_relay_scale.py` + `tests/test_relay_extensions.p
 | Quick Match | two strangers paired, distinct one-time tokens, both tokens join the same room and relay, token single-use, dead waiter evicted, queue timeout, disallowed origin rejected |
 | Reports | report token accepted once, replay/forged tokens rejected, invalid reason rejected, DB row stores only categorical metadata |
 | Quick Match UI (browser) | two tabs matched into the same `?match=1` room, both reach `CONFIRMED (2/2)`, stranger badge/banner shown, no INVITE/DESTROY, NEXT STRANGER requeues both into a new room, REPORT modal submits, zero console errors |
+| Flash Vault (browser) | self-hosted Ruffle 0.7.1 boots from `/ruffle/` (`application/wasm`), curated catalog entry plays, local `.swf` loads from a `blob:` URL and is labelled never-uploaded, zero CSP violations / runtime errors |
 
 Frontend: `npm run build` (strict `tsc`) is the type gate; the arcade and voice
 UI are additionally validated by an end-to-end WebSocket smoke test against the
@@ -294,7 +305,8 @@ console stays free of uncaught exceptions. This is the regression test for the
 blank-screen failure mode in section 3.
 
 Not yet automated (needs a browser/Playwright + a TURN/STUN test rig):
-real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
+real WebRTC media flow and autoplay/Konami behaviour. (Ruffle playback is
+covered by the Flash Vault browser check above.)
 
 ---
 
@@ -332,6 +344,13 @@ real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
   `002` adds the metadata-only `reports` table and `POST /api/v1/report`
   (`app/endpoints/reports.py`); Capacitor origins added to the default allow
   list; `tests/test_matchmaking.py`.
+- Flash Vault: vendored Ruffle **0.7.1** (`public/ruffle/` + `VERSION.json`),
+  curated `public/games/catalog.json` validated by `lib/flashCatalog.ts`,
+  catalog / URL / local-`blob:` loaders in `RuffleFlash.tsx`, `LICENSES.md`, and
+  `connect-src blob:` for local files.
+- CSP fix: the pre-paint theme script moved from inline JS to
+  `public/theme-boot.js` (the old inline script was blocked by
+  `script-src 'self'`, so first paint could flash the wrong theme).
 - Quick Match frontend: home panel + `M` hotkey, 18+ gate
   (`AgeGateModal`, `rantchit_age_ok`), `/room/:id?match=1` join path that reads
   the one-time token + KDF salt from `sessionStorage` (no URL secret), stranger

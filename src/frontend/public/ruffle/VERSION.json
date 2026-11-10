@@ -1,0 +1,12 @@
+{
+  "version": "0.7.1",
+  "release": "https://github.com/ruffle-rs/ruffle/releases/tag/v0.7.1",
+  "artifact": "ruffle-0.7.1-web-selfhosted.zip",
+  "license": "MIT OR Apache-2.0",
+  "vendored_at": "2026-11-10",
+  "files": {
+    "ruffle.js": "26036a94567088dfb3de88a759e8ed10a4cea07b29500af36f345eef42420098",
+    "172de42e6619eac8f371.wasm": "1ed33b9b71a6b01b9aafafed660be343ffeb2d246c5d79e6425a32bf93e38207",
+    "878d548199cddef07035.wasm": "af9b6a13a8f5e8d305bc3ce28a4edf3f6242df1183e8576ad4ca086e9f21eaea"
+  }
+}
