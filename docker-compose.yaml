@@ -46,6 +46,10 @@ services:
       RATE_LIMIT_MESSAGES_PER_MINUTE: ${RATE_LIMIT_MESSAGES_PER_MINUTE:-120}
       WS_HEARTBEAT_SECONDS: ${WS_HEARTBEAT_SECONDS:-30}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      GIT_SHA: ${GIT_SHA:-}
+      QUICK_MATCH_ENABLED: ${QUICK_MATCH_ENABLED:-false}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
     depends_on:
       postgres:
         condition: service_healthy

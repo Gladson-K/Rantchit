@@ -303,3 +303,9 @@ real WebRTC media flow, autoplay/Konami behaviour, and Ruffle playback.
   (`ThemeProvider`, persisted `dark`/`light`/`auto`, pre-paint script in
   `index.html`); `ThemeToggle` in the home header and room header; `RetroWindow`
   gains `tone` so white and black windows coexist.
+- API layer: `GET /api/v1/meta` (protocol/capabilities/limits), strict
+  `/ready` (+ `/api/v1/ready`), `/api/v1/version`, `X-Request-ID` middleware,
+  `X-RateLimit-*` / `Retry-After` headers on room endpoints, `APP_VERSION` /
+  `GIT_SHA` / `QUICK_MATCH_ENABLED` settings, Alembic wired for deploys
+  (`scripts/migrate.py`, entrypoint, legacy-schema stamp), and generated
+  `docs/api/openapi.{json,yaml}` (`python -m scripts.export_openapi`).

@@ -3,6 +3,8 @@ from typing import List, Union
 from pydantic import field_validator
 
 class Settings(BaseSettings):
+    APP_VERSION: str = "1.0.0"
+    GIT_SHA: str = ""
     DATABASE_URL: str = "postgresql+asyncpg://rantchit:change_me@postgres:5432/rantchit"
     REDIS_URL: str = "redis://redis:6379/0"
     SECRET_KEY: str = "change_me_to_a_random_64_byte_string_for_security_production"
@@ -39,6 +41,7 @@ class Settings(BaseSettings):
     WS_ALLOW_LOCALHOST_ORIGIN: bool = True
     TRUST_PROXY_HEADERS: bool = False
     ENABLE_DOCS: bool = True
+    QUICK_MATCH_ENABLED: bool = False
     # Voice chat requires microphone access. `microphone=(self)` grants it to
     # same-origin documents (the SPA) while camera/geolocation stay disabled.
     PERMISSIONS_POLICY: str = "camera=(), microphone=(self), geolocation=()"

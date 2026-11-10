@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import uuid
@@ -20,6 +20,7 @@ from ..security import (
 from ..config import settings
 from ..redis_client import redis_client
 from ..websocket_manager import manager
+from ..utils.rate_limit import consume_rate_limit, rate_limit_headers
 
 logger = logging.getLogger("rantchit.rooms")
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
@@ -28,20 +29,36 @@ async def get_db():
     async with async_session() as session:
         yield session
 
-async def _enforce_rate_limit(rate_key: str, limit: int, window_seconds: int, message: str):
-    """Fail-closed atomic-ish fixed-window rate limiter. Raises 429 when exhausted."""
-    current = await redis_client.get(rate_key)
-    if current and int(current) >= limit:
-        raise HTTPException(status_code=429, detail=message)
-    pipe = redis_client.pipeline()
-    pipe.incr(rate_key)
-    pipe.expire(rate_key, window_seconds, nx=True)
-    await pipe.execute()
+async def _enforce_rate_limit(
+    rate_key: str,
+    limit: int,
+    window_seconds: int,
+    message: str,
+    response: Response | None = None,
+    *,
+    fail_closed: bool = False,
+    unavailable_message: str = "Rate limiting temporarily unavailable",
+):
+    """Consume one token and surface X-RateLimit-* headers.
+
+    Most endpoints fail open when Redis is down (availability); the join-token
+    endpoint fails closed because it guards secret guessing.
+    """
+    result = await consume_rate_limit(redis_client, rate_key, limit, window_seconds)
+    headers = rate_limit_headers(result)
+    if response is not None:
+        response.headers.update(headers)
+    if result.degraded and fail_closed:
+        raise HTTPException(status_code=503, detail=unavailable_message)
+    if not result.allowed:
+        raise HTTPException(status_code=429, detail=message, headers=headers)
+    return result
 
 @router.post("", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
 async def create_room(
     payload: RoomCreate,
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     client_ip = get_client_ip(request)
@@ -54,6 +71,7 @@ async def create_room(
             settings.RATE_LIMIT_CREATE_PER_HOUR,
             3600,
             "Too many rooms created. Please wait before creating another.",
+            response,
         )
     except HTTPException:
         raise
@@ -121,6 +139,7 @@ async def get_join_token(
     room_id: uuid.UUID,
     payload: JoinTokenRequest,
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     client_ip = get_client_ip(request)
@@ -134,6 +153,9 @@ async def get_join_token(
             settings.RATE_LIMIT_JOIN_PER_MINUTE,
             60,
             "Too many join attempts. Please wait before trying again.",
+            response,
+            fail_closed=True,
+            unavailable_message="Secure join verification temporarily unavailable",
         )
     except HTTPException:
         raise
@@ -181,6 +203,7 @@ async def destroy_room(
     room_id: uuid.UUID,
     payload: RoomDestroyRequest,
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     client_ip = get_client_ip(request)
@@ -192,6 +215,7 @@ async def destroy_room(
             settings.RATE_LIMIT_DESTROY_PER_HOUR,
             3600,
             "Too many destroy requests. Please wait.",
+            response,
         )
     except HTTPException:
         raise

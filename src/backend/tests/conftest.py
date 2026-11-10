@@ -30,6 +30,7 @@ async def stack():
     endpoints.rooms.redis_client = fake
     endpoints.ws.redis_client = fake
     endpoints.health.redis_client = fake
+    endpoints.meta.redis_client = fake
 
     async with database.engine.begin() as conn:
         await conn.run_sync(database.Base.metadata.drop_all)
