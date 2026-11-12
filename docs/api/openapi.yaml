@@ -124,6 +124,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/turn:
+    get:
+      tags:
+      - turn
+      summary: Turn Credentials
+      operationId: turn_credentials_api_v1_turn_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
   /api/v1/rooms:
     post:
       tags:
@@ -267,6 +279,9 @@ components:
         quick_match:
           type: boolean
           title: Quick Match
+        turn:
+          type: boolean
+          title: Turn
         multi_participant:
           type: boolean
           title: Multi Participant
@@ -279,6 +294,7 @@ components:
       - voice
       - arcade
       - quick_match
+      - turn
       - multi_participant
       - pwa
       title: Capabilities

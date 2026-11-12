@@ -34,6 +34,7 @@ class Capabilities(BaseModel):
     voice: bool
     arcade: bool
     quick_match: bool
+    turn: bool
     multi_participant: bool
     pwa: bool
 
@@ -95,6 +96,7 @@ def _meta() -> MetaResponse:
             voice=True,
             arcade=True,
             quick_match=settings.QUICK_MATCH_ENABLED,
+            turn=bool(settings.TURN_KEY_ID and settings.TURN_API_TOKEN),
             multi_participant=settings.ROOM_MAX_PARTICIPANTS_LIMIT > 2,
             pwa=True,
         ),

@@ -1,6 +1,5 @@
 *.tar
 *.zip
-.github/
 .env
 
 # Python
