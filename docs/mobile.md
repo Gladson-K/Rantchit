@@ -15,7 +15,7 @@ Rantchit ships two mobile paths from the same `src/frontend` codebase:
 | --- | --- |
 | `src/frontend/public/manifest.json` | name, icons, standalone display, Quick Match shortcut |
 | `src/frontend/public/sw.js` | offline shell + runtime asset cache; never caches `/api/` or `/ws/` |
-| `src/frontend/public/offline.html` | navigation fallback when the network is down |
+| `src/frontend/public/offline.html` | fallback when the network is down and the cached shell is unavailable |
 | `src/frontend/public/icons/*` | 192/512/maskable icons, Apple touch icon, SVG favicon |
 | `src/frontend/public/theme-boot.js` | pre-paint theme (external so CSP stays strict) |
 

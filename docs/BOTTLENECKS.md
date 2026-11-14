@@ -358,3 +358,22 @@ covered by the Flash Vault browser check above.)
   modal (`components/ReportModal.tsx`, `lib/match.ts`); the matched payload now
   includes a shared `session_secret` salt while the AES key still comes from
   in-room ECDH.
+- PWA/mobile: `manifest.json` (standalone, shortcuts, maskable icons),
+  `sw.js` (shell + font precache, network-first navigation, never caches
+  `/api/` or `/ws/`), `offline.html`, icon/splash generator, Capacitor 7 config
+  (`app.rantchit.chat`), Linux lockfile + `npm ci`, Android APK workflow.
+- Flash/PWA smoke (headless Chrome): Ruffle bundled + local `.swf` load
+  (`status: ready`), zero CSP violations; SW active at scope `/`, cache
+  `rantchit-1.0.0` includes all fonts + `offline.html`, no third-party
+  requests, manifest MIME `application/manifest+json`.
+- Quick Match browser regression: two tabs matched the same room,
+  `CONFIRMED (2/2)`, no INVITE/DESTROY, NEXT STRANGER moved both to a
+  **different** room, REPORT accepted, zero console errors.
+- TURN/deploy: `GET /api/v1/turn` returns STUN-only when unconfigured and
+  cached short-lived credentials when set; `tests/test_turn_api.py`;
+  `infra/docker-compose.prod.yml` validates with Compose and Caddy config.
+- Docs: architecture, threat model, privacy notice, disclosure, incident
+  response, acceptance criteria, WebSocket protocol, ADRs 001–005, README,
+  CHANGELOG.
+- Verification: `pytest -q` → **92 passed, 1 skipped**; frontend production
+  build via Docker (`npm ci` + `tsc` + Vite) green.
