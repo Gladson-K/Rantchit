@@ -121,15 +121,19 @@ export function HomeScreen() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [requestQuickMatch]);
 
-  // NEXT STRANGER returns home with { quickMatch: true }.
+  // NEXT STRANGER returns home with { quickMatch: true }; the PWA shortcut
+  // uses /?quickmatch=1.
   useEffect(() => {
     if (autoMatchedRef.current) return;
-    if ((location.state as any)?.quickMatch) {
-      autoMatchedRef.current = true;
-      window.history.replaceState({}, document.title);
-      requestQuickMatch();
-    }
-  }, [location.state, requestQuickMatch]);
+    const wantsQuickMatch =
+      (location.state as any)?.quickMatch ||
+      new URLSearchParams(location.search).get('quickmatch') === '1';
+    if (!wantsQuickMatch) return;
+    autoMatchedRef.current = true;
+    if (location.search) navigate('/', { replace: true, state: null });
+    else window.history.replaceState({}, document.title);
+    requestQuickMatch();
+  }, [location.state, location.search, navigate, requestQuickMatch]);
 
   useEffect(() => {
     if (matchState !== 'queued') return;

@@ -49,16 +49,22 @@ class Settings(BaseSettings):
     MATCH_QUEUE_TIMEOUT_SECONDS: int = 120
     MATCH_ROOM_TTL_MINUTES: int = 60
     RATE_LIMIT_REPORTS_PER_HOUR: int = 20
+    RATE_LIMIT_TURN_PER_HOUR: int = 120
+    # Cloudflare Realtime TURN. Leave empty to advertise public STUN only.
+    TURN_KEY_ID: str = ""
+    TURN_API_TOKEN: str = ""
+    TURN_CREDENTIAL_TTL_SECONDS: int = 3600
+    TURN_API_URL: str = "https://rtc.live.cloudflare.com/v1/turn/keys"
     # Voice chat requires microphone access. `microphone=(self)` grants it to
     # same-origin documents (the SPA) while camera/geolocation stay disabled.
     PERMISSIONS_POLICY: str = "camera=(), microphone=(self), geolocation=()"
     CONTENT_SECURITY_POLICY: str = (
         "default-src 'self'; "
         "script-src 'self' 'wasm-unsafe-eval'; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src 'self' https://fonts.gstatic.com; "
+        "style-src 'self' 'unsafe-inline'; "
+        "font-src 'self'; "
         "img-src 'self' data: blob:; "
-        "connect-src 'self' ws: wss:; "
+        "connect-src 'self' blob: ws: wss:; "
         "media-src 'self' blob: mediastream:; "
         "worker-src 'self' blob:; "
         "frame-src 'self' https:; "
