@@ -7,6 +7,22 @@ import uuid
 import httpx
 import pytest
 import websockets
+import websockets.exceptions
+
+# websockets 12 raises InvalidStatusCode from the legacy client; newer releases
+# raise InvalidStatus. Accept either so CI and local versions agree.
+WS_REJECTED = tuple(
+    exc
+    for exc in (
+        getattr(websockets.exceptions, "InvalidStatus", None),
+        getattr(websockets.exceptions, "InvalidStatusCode", None),
+    )
+    if exc is not None
+)
+
+
+def _rejection_status(exc) -> int:
+    return getattr(exc, "status_code", None) or exc.response.status_code
 from sqlalchemy import select
 
 from app.config import settings
@@ -96,11 +112,11 @@ class TestPairing:
         await _recv_until(ws, "connected")
         await ws.close()
 
-        with pytest.raises(websockets.exceptions.InvalidStatus) as exc:
+        with pytest.raises(WS_REJECTED) as exc:
             await websockets.connect(
                 f"{stack['ws_url']}/ws/chat?room_id={room_id}&token={first['token']}"
             )
-        assert exc.value.response.status_code == 403
+        assert _rejection_status(exc.value) == 403
 
     async def test_leaving_queue_does_not_pair_dead_socket(self, stack):
         a = await _connect_match(stack)
@@ -125,9 +141,9 @@ class TestPairing:
             await a.close()
 
     async def test_rejects_disallowed_origin(self, stack):
-        with pytest.raises(websockets.exceptions.InvalidStatus) as exc:
+        with pytest.raises(WS_REJECTED) as exc:
             await _connect_match(stack, origin="http://evil.example")
-        assert exc.value.response.status_code == 403
+        assert _rejection_status(exc.value) == 403
 
 
 class TestReports:

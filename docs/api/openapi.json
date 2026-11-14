@@ -23,6 +23,10 @@
             "title": "Quick Match",
             "type": "boolean"
           },
+          "turn": {
+            "title": "Turn",
+            "type": "boolean"
+          },
           "voice": {
             "title": "Voice",
             "type": "boolean"
@@ -33,6 +37,7 @@
           "voice",
           "arcade",
           "quick_match",
+          "turn",
           "multi_participant",
           "pwa"
         ],
@@ -843,6 +848,25 @@
         "summary": "Get Join Token",
         "tags": [
           "rooms"
+        ]
+      }
+    },
+    "/api/v1/turn": {
+      "get": {
+        "operationId": "turn_credentials_api_v1_turn_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Turn Credentials",
+        "tags": [
+          "turn"
         ]
       }
     },

@@ -1,0 +1,112 @@
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rantchit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-rantchit}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rantchit} -d ${POSTGRES_DB:-rantchit}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    <<: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    <<: *logging
+
+  backend:
+    image: ${BACKEND_IMAGE:-rantchit-backend:local}
+    build:
+      context: ../src/backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-rantchit}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rantchit}
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS in .env}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      ROOM_DEFAULT_TTL_MINUTES: ${ROOM_DEFAULT_TTL_MINUTES:-60}
+      ROOM_MAX_TTL_MINUTES: ${ROOM_MAX_TTL_MINUTES:-1440}
+      MESSAGE_MAX_BYTES: ${MESSAGE_MAX_BYTES:-16384}
+      RATE_LIMIT_CREATE_PER_HOUR: ${RATE_LIMIT_CREATE_PER_HOUR:-100}
+      RATE_LIMIT_MESSAGES_PER_MINUTE: ${RATE_LIMIT_MESSAGES_PER_MINUTE:-120}
+      WS_HEARTBEAT_SECONDS: ${WS_HEARTBEAT_SECONDS:-30}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      GIT_SHA: ${GIT_SHA:-}
+      QUICK_MATCH_ENABLED: ${QUICK_MATCH_ENABLED:-true}
+      MATCH_QUEUE_TIMEOUT_SECONDS: ${MATCH_QUEUE_TIMEOUT_SECONDS:-120}
+      MATCH_ROOM_TTL_MINUTES: ${MATCH_ROOM_TTL_MINUTES:-60}
+      RUN_MIGRATIONS: "true"
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      TURN_KEY_ID: ${TURN_KEY_ID:-}
+      TURN_API_TOKEN: ${TURN_API_TOKEN:-}
+      TURN_CREDENTIAL_TTL_SECONDS: ${TURN_CREDENTIAL_TTL_SECONDS:-3600}
+      RATE_LIMIT_TURN_PER_HOUR: ${RATE_LIMIT_TURN_PER_HOUR:-120}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    <<: *logging
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-rantchit-frontend:local}
+    build:
+      context: ../src/frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    <<: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+    <<: *logging
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

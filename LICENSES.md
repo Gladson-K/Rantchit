@@ -16,6 +16,17 @@ policy for the arcade catalog.
 Ruffle is served exclusively from our own origin; the app never loads a
 third-party Flash emulator or CDN.
 
+## Fonts
+
+All fonts are self-hosted under `src/frontend/public/fonts/` (no Google Fonts
+requests), under the **SIL Open Font License 1.1**:
+
+| Family | Files | License |
+| --- | --- | --- |
+| Press Start 2P | `press-start-2p.woff2` | `OFL-PressStart2P.txt` |
+| VT323 | `vt323.woff2` | `OFL-VT323.txt` |
+| JetBrains Mono | `jetbrains-mono-{400,500,600,700}.woff2` | `OFL-JetBrainsMono.txt` |
+
 ## Arcade catalog policy
 
 `src/frontend/public/games/catalog.json` is the curated list of playable SWFs.
