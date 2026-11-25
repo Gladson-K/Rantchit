@@ -253,6 +253,140 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/links:
+    post:
+      tags:
+      - links
+      summary: Create Link
+      operationId: create_link_api_v1_links_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/links/{code}:
+    get:
+      tags:
+      - links
+      summary: Link Info
+      operationId: link_info_api_v1_links__code__get
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkInfoResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - links
+      summary: Revoke Link
+      operationId: revoke_link_api_v1_links__code__delete
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkRevokeRequest'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /s/{code}:
+    get:
+      tags:
+      - links
+      summary: Resolve Link
+      operationId: resolve_link_s__code__get
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /s/{code}/confirm:
+    post:
+      tags:
+      - links
+      summary: Confirm Link
+      operationId: confirm_link_s__code__confirm_post
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /:
     get:
       summary: Root
@@ -288,6 +422,12 @@ components:
         pwa:
           type: boolean
           title: Pwa
+        links:
+          type: boolean
+          title: Links
+        link_ai:
+          type: boolean
+          title: Link Ai
       type: object
       required:
       - e2ee
@@ -297,6 +437,8 @@ components:
       - turn
       - multi_participant
       - pwa
+      - links
+      - link_ai
       title: Capabilities
     HTTPValidationError:
       properties:
@@ -390,6 +532,131 @@ components:
       - game_max_bytes
       - rate
       title: Limits
+    LinkConfirmRequest:
+      properties:
+        confirm_token:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Confirm Token
+      type: object
+      required:
+      - confirm_token
+      title: LinkConfirmRequest
+    LinkCreate:
+      properties:
+        url:
+          type: string
+          maxLength: 4096
+          minLength: 8
+          title: Url
+          description: Absolute HTTPS URL to shorten
+        expires_in_minutes:
+          type: integer
+          maximum: 10080.0
+          minimum: 1.0
+          title: Expires In Minutes
+          default: 1440
+      type: object
+      required:
+      - url
+      title: LinkCreate
+    LinkInfoResponse:
+      properties:
+        code:
+          type: string
+          title: Code
+        target_url:
+          type: string
+          title: Target Url
+        status:
+          type: string
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        revoked_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Revoked At
+        click_count:
+          type: integer
+          title: Click Count
+        fragment_removed:
+          type: boolean
+          title: Fragment Removed
+        ai:
+          $ref: '#/components/schemas/RiskAssessmentResponse'
+      type: object
+      required:
+      - code
+      - target_url
+      - status
+      - created_at
+      - expires_at
+      - click_count
+      - fragment_removed
+      - ai
+      title: LinkInfoResponse
+    LinkResponse:
+      properties:
+        code:
+          type: string
+          title: Code
+        short_url:
+          type: string
+          title: Short Url
+        target_url:
+          type: string
+          title: Target Url
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        status:
+          type: string
+          title: Status
+        fragment_removed:
+          type: boolean
+          title: Fragment Removed
+        manage_token:
+          type: string
+          title: Manage Token
+        ai:
+          $ref: '#/components/schemas/RiskAssessmentResponse'
+      type: object
+      required:
+      - code
+      - short_url
+      - target_url
+      - expires_at
+      - status
+      - fragment_removed
+      - manage_token
+      - ai
+      title: LinkResponse
+    LinkRevokeRequest:
+      properties:
+        manage_token:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Manage Token
+        hard_delete:
+          type: boolean
+          title: Hard Delete
+          default: false
+      type: object
+      required:
+      - manage_token
+      title: LinkRevokeRequest
     MetaResponse:
       properties:
         service:
@@ -474,6 +741,12 @@ components:
         destroy_per_hour:
           type: integer
           title: Destroy Per Hour
+        links_create_per_hour:
+          type: integer
+          title: Links Create Per Hour
+        links_open_per_minute:
+          type: integer
+          title: Links Open Per Minute
       type: object
       required:
       - create_per_hour
@@ -482,6 +755,8 @@ components:
       - games_per_minute
       - join_per_minute
       - destroy_per_hour
+      - links_create_per_hour
+      - links_open_per_minute
       title: RateLimits
     ReadyResponse:
       properties:
@@ -541,6 +816,37 @@ components:
       required:
       - report_id
       title: ReportResponse
+    RiskAssessmentResponse:
+      properties:
+        label:
+          type: string
+          title: Label
+        score:
+          type: integer
+          title: Score
+        engine:
+          type: string
+          title: Engine
+        version:
+          type: string
+          title: Version
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        disclosure:
+          type: string
+          title: Disclosure
+      type: object
+      required:
+      - label
+      - score
+      - engine
+      - version
+      - reasons
+      - disclosure
+      title: RiskAssessmentResponse
     RoomCreate:
       properties:
         room_secret_hash:

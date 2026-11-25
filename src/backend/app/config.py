@@ -50,6 +50,17 @@ class Settings(BaseSettings):
     MATCH_ROOM_TTL_MINUTES: int = 60
     RATE_LIMIT_REPORTS_PER_HOUR: int = 20
     RATE_LIMIT_TURN_PER_HOUR: int = 120
+    LINKS_ENABLED: bool = True
+    LINK_SHORT_CODE_LENGTH: int = 8
+    LINK_DEFAULT_TTL_MINUTES: int = 1440
+    LINK_MAX_TTL_MINUTES: int = 10080
+    LINK_MAX_URL_BYTES: int = 2048
+    LINKS_ALLOW_HTTP: bool = False
+    LINKS_ALLOW_PRIVATE_HOSTS: bool = False
+    LINK_AI_ENABLED: bool = True
+    LINK_AI_REQUIRE_CONFIRMATION: bool = True
+    RATE_LIMIT_LINKS_CREATE_PER_HOUR: int = 60
+    RATE_LIMIT_LINKS_OPEN_PER_MINUTE: int = 300
     # Cloudflare Realtime TURN. Leave empty to advertise public STUN only.
     TURN_KEY_ID: str = ""
     TURN_API_TOKEN: str = ""
@@ -74,6 +85,14 @@ class Settings(BaseSettings):
         "object-src 'none'"
     )
     LOG_LEVEL: str = "INFO"
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def reject_placeholder_secret(cls, v: str) -> str:
+        lowered = v.strip().lower()
+        if not v.strip() or any(marker in lowered for marker in ("change_me", "replace_with", "placeholder")):
+            raise ValueError("SECRET_KEY must be set to a real random value")
+        return v
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod

@@ -37,7 +37,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-rantchit}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-rantchit}
       REDIS_URL: redis://redis:6379/0
-      SECRET_KEY: ${SECRET_KEY:-please_change_me_to_a_long_random_string_64_bytes}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-rantchit-secret-0123456789abcdef}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
       ROOM_DEFAULT_TTL_MINUTES: ${ROOM_DEFAULT_TTL_MINUTES:-60}
       ROOM_MAX_TTL_MINUTES: ${ROOM_MAX_TTL_MINUTES:-1440}

@@ -1,6 +1,6 @@
 /* Rantchit service worker: offline app shell + runtime asset cache.
  * API and WebSocket traffic is never cached. Bump VERSION on release. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1-links';
 const CACHE = `rantchit-${VERSION}`;
 const PRECACHE = [
   '/',
@@ -8,6 +8,7 @@ const PRECACHE = [
   '/offline.html',
   '/manifest.json',
   '/theme-boot.js',
+  '/confirm-link.js',
   '/icons/favicon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -93,7 +94,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws/') || url.pathname.startsWith('/s/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

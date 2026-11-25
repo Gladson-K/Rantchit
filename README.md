@@ -12,6 +12,8 @@ only short-lived room metadata.
 - Voice/video (WebRTC) with optional Cloudflare TURN
 - Retro Flash arcade: curated catalog, allow-listed embeds, local `.swf`
   (never uploaded), vendored Ruffle
+- Secure short links with local deterministic AI URL-risk screening, fragment
+  stripping, human confirmation, and revocation
 - Dark/ivory themes, installable PWA with offline shell, Capacitor 7 mobile
   shells, Docker Compose + Caddy deployment
 
@@ -67,6 +69,9 @@ Browser C ── HTTPS ──┘   TLS + strict CSP
    12-byte nonces and transcript-bound AAD.
 5. Messages, voice signalling, and game moves are relayed as opaque frames and
    never persisted. Destroy or expiry closes the room.
+6. Secure Links strip `#fragment` before storage, validate HTTPS targets, run a
+   local lexical AI scorer, and require explicit confirmation for medium/high
+   risk. The scanner is advisory only, not a safety or legal guarantee.
 
 See `docs/architecture.md`, `docs/api/websocket-protocol.md`, and the ADRs in
 `docs/adr/`.
@@ -113,6 +118,9 @@ Full runbook (DNS, firewall, TURN, backups, updates, troubleshooting):
 - Strict CSP, no inline/remote scripts, self-hosted fonts and Ruffle,
   sandboxed game iframes without same-origin.
 - Reports contain categorical metadata only (no chat content).
+- Link management tokens are hashed; unsafe targets and credential-bearing query
+  keys are rejected; medium/high links require a single-use confirmation token.
+- Link AI has no external egress and is disclosed in the API/UI.
 - Policy and reporting: [`SECURITY.md`](SECURITY.md).
 - Threat model: [`docs/threat-model.md`](docs/threat-model.md).
 - Privacy notice: [`docs/privacy-notice.md`](docs/privacy-notice.md).
@@ -125,6 +133,9 @@ Full runbook (DNS, firewall, TURN, backups, updates, troubleshooting):
 - Group mode (3–8) has no per-message forward secrecy (documented trade-off).
 - Reference stack has no WAF; volumetric DoS is out of scope.
 - External game embeds are opt-in and can see your IP.
+- Link AI can be evaded and does not guarantee destination safety; credential-like
+  query keys are rejected, but other query strings are retained.
+- `python -m scripts.purge_links` must be scheduled by the operator before launch.
 
 ## Documentation index
 
@@ -134,6 +145,7 @@ Full runbook (DNS, firewall, TURN, backups, updates, troubleshooting):
 | `docs/threat-model.md` | Assets, adversaries, residual risks |
 | `docs/privacy-notice.md` | Data processed, retention, third parties |
 | `docs/security-disclosure.md` | How to report vulnerabilities |
+| `AI-USE.md` | AI feature disclosure, data rules, assistance record |
 | `docs/incident-response.md` | Detect/contain/recover runbook |
 | `docs/acceptance-criteria.md` | v1.0.0 release checklist |
 | `docs/deployment.md` | Oracle ARM + Caddy + TURN operations |

@@ -17,10 +17,17 @@ drivers described in `docs/BOTTLENECKS.md`.
 - [x] No analytics/tracking; localStorage/sessionStorage keys documented.
 - [x] Destroy/expiry closes sockets and rejects further joins.
 - [x] Reports contain categorical metadata only (no content/aliases).
+- [x] Short links strip fragments, reject unsafe targets and credential-bearing
+  query keys, hash management tokens, fail closed on link rate-limit outage, and
+  support revocation/hard delete.
+- [x] Local AI URL-risk screening is deterministic, disclosed, advisory-only,
+  performs no external fetch, and requires a single-use server-issued token for
+  medium/high links; direct `?confirm=1` bypass is rejected.
+- [ ] Daily `python -m scripts.purge_links` schedule configured by the operator.
 
 ## Backend
 
-- [x] `pytest` green (unit + API + matchmaking + TURN), including migration tests.
+- [x] `pytest` green: 109 passed, 1 skipped, including link/AI/migration tests.
 - [x] `/api/v1/meta`, `/api/v1/ready`, rate-limit headers, request ids.
 - [x] Room TTL/cap clamps enforced; `max_participants` 1–8.
 - [x] Frame size and per-IP rate limits for message/signal/game/join/destroy.
@@ -38,7 +45,9 @@ drivers described in `docs/BOTTLENECKS.md`.
 - [x] Quick Match: age gate, STRANGER banner, REPORT, NEXT STRANGER requeue.
 - [x] Voice/video controls degrade cleanly (no permission/unsupported states).
 - [x] Flash: curated catalog, allow-listed URL, local `.swf` (never uploaded).
-- [x] PWA manifest, icons, offline shell, SW excludes `/api/` and `/ws/`.
+- [x] PWA manifest, icons, offline shell, SW excludes `/api/`, `/ws/`, `/s/`.
+- [x] Secure Links screen: create, AI panel, copy, open, revoke; CDP smoke passed
+  with no console errors or CSP violations.
 - [x] No console errors or CSP violations in the browser matrix.
 
 ## Mobile
@@ -47,10 +56,20 @@ drivers described in `docs/BOTTLENECKS.md`.
 - [x] Android debug APK workflow builds `assembleDebug`.
 - [x] iOS path documented (PWA now; Archive/TestFlight when signing exists).
 - [x] WebView constraints documented (gesture audio, analyser, TURN/TLS 443).
+- [x] Android debug APK built locally with JDK 21/SDK 35; `app-debug.apk` verified
+  with `aapt`, contains secure-link assets, and is excluded from git.
+- [ ] Android debug APK smoke-tested on a device (`adb devices` shows no attached
+  device; owner action when hardware is available).
 
 ## Operations
 
-- [x] Production compose + Caddyfile validate; secrets required via `.env`.
+- [x] Production + dev compose configs validate; link env vars documented.
+- [x] AI compliance, security, and privacy review agents run; findings for
+  confirmation bypass, no-store, fail-closed limits, secret-key defaults, XFF
+  trust, query secrets, and retention were remediated.
+- [x] Hub `DATA-MAP.md`/`RISK-REGISTER.md` updated for short-link data and local AI.
+- [ ] Named human release/privacy sign-off and SBOM/dependency gate recorded
+  (owner action; not claimable by the agent).
 - [x] Healthchecks, log rotation, single-instance caveat documented.
 - [x] Backup script produces gzip dump; restore steps documented.
 - [x] Deployment runbook covers Oracle ARM, DNS/TLS, TURN, updates, rollback.
@@ -63,6 +82,7 @@ drivers described in `docs/BOTTLENECKS.md`.
 ## Release hygiene
 
 - [x] `CHANGELOG.md` v1.0.0 entry.
-- [x] README is the current product/deploy guide.
+- [x] README is the current product/deploy guide; `AI-USE.md` records AI
+  assistance, disclosure, human verification, and residual risks.
 - [x] Empty scaffolding removed (K8s/compose stubs, legacy modules).
 - [ ] `v1.0.0` tag + GHCR multi-arch images published.
