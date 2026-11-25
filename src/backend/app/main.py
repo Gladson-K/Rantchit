@@ -8,7 +8,7 @@ import uuid
 
 from .config import settings
 from .database import init_db
-from .endpoints import rooms, ws, health, meta, match, reports, turn
+from .endpoints import rooms, ws, health, meta, match, reports, turn, links
 
 logging.basicConfig(
     level=getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO),
@@ -41,7 +41,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins if not wildcard else ["*"],
     allow_credentials=not wildcard,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -89,6 +89,8 @@ app.include_router(match.router)
 app.include_router(reports.router)
 app.include_router(turn.router)
 app.include_router(rooms.router)
+app.include_router(links.router)
+app.include_router(links.redirect_router)
 app.include_router(ws.router)
 
 @app.get("/")

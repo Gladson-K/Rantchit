@@ -37,6 +37,8 @@ class Capabilities(BaseModel):
     turn: bool
     multi_participant: bool
     pwa: bool
+    links: bool
+    link_ai: bool
 
 
 class RateLimits(BaseModel):
@@ -46,6 +48,8 @@ class RateLimits(BaseModel):
     games_per_minute: int
     join_per_minute: int
     destroy_per_hour: int
+    links_create_per_hour: int
+    links_open_per_minute: int
 
 
 class Limits(BaseModel):
@@ -99,6 +103,8 @@ def _meta() -> MetaResponse:
             turn=bool(settings.TURN_KEY_ID and settings.TURN_API_TOKEN),
             multi_participant=settings.ROOM_MAX_PARTICIPANTS_LIMIT > 2,
             pwa=True,
+            links=settings.LINKS_ENABLED,
+            link_ai=settings.LINK_AI_ENABLED,
         ),
         limits=Limits(
             room_default_ttl_minutes=settings.ROOM_DEFAULT_TTL_MINUTES,
@@ -115,6 +121,8 @@ def _meta() -> MetaResponse:
                 games_per_minute=settings.RATE_LIMIT_GAMES_PER_MINUTE,
                 join_per_minute=settings.RATE_LIMIT_JOIN_PER_MINUTE,
                 destroy_per_hour=settings.RATE_LIMIT_DESTROY_PER_HOUR,
+                links_create_per_hour=settings.RATE_LIMIT_LINKS_CREATE_PER_HOUR,
+                links_open_per_minute=settings.RATE_LIMIT_LINKS_OPEN_PER_MINUTE,
             ),
         ),
         server_time=datetime.now(timezone.utc),
