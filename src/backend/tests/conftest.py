@@ -34,6 +34,7 @@ async def stack():
     endpoints.match.redis_client = fake
     endpoints.reports.redis_client = fake
     endpoints.turn.redis_client = fake
+    endpoints.links.redis_client = fake
 
     async with database.engine.begin() as conn:
         await conn.run_sync(database.Base.metadata.drop_all)

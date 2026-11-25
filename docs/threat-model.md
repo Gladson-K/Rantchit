@@ -15,6 +15,9 @@ browser extensions, and provider-level compromise of Cloudflare/Oracle.
 | Join/report tokens | Redis/sessionStorage (short TTL) | Unauthorized join / spam |
 | IP hashes | Postgres/Redis | Limited linkability |
 | TURN credentials | Redis cache → browser | Quota abuse (short TTL) |
+| Short-link target URL | Postgres (fragment stripped) | Linkability; leaked query tokens |
+| Short-link management token | Browser localStorage; hash in Postgres | Unauthorized revocation/edit |
+| AI risk label/reasons | Postgres + UI | False sense of safety if trusted blindly |
 
 ## Adversaries and mitigations
 
@@ -54,6 +57,21 @@ external embeds require consent and run in an opaque-origin sandbox without
 **Residual:** Ruffle/AS2/AS3 exploits could affect the tab; no server data or
 keys are reachable from the game iframe, but the app origin runs the emulator.
 
+### Malicious shortened link / phishing
+**Mitigations:** destination validation (HTTPS, no credentials/private hosts,
+no credential-bearing query keys), fragment stripping, local lexical AI scoring
+with disclosure, medium/high-risk human confirmation via a single-use token
+bound to code + IP hash, fail-closed per-IP link limits, revocation/hard delete.
+**Residual:** lexical screening is evadable and is not a safety guarantee; other
+query strings may still contain sensitive values and are stored.
+
+### AI scanner manipulation or over-trust
+**Mitigations:** deterministic in-process model; no downloaded weights, pickle,
+or external URL fetch; reasons shown to the user; advisory label only; no
+automated blocking decision; Article 50-style disclosure in API and UI.
+**Residual:** adversaries can craft benign-looking hostile URLs; users may ignore
+the warning. This is not a certified or legally validated classifier.
+
 ### Secret guessing
 **Mitigations:** 256-bit secrets, constant-time hash comparison, join
 rate-limiting that fails closed when Redis is unavailable.
@@ -63,7 +81,8 @@ rate-limiting that fails closed when Redis is unavailable.
 
 ### Log/data exfiltration
 **Mitigations:** no payload logging; only metadata + request ids; encrypted
-payloads never persisted; backups contain metadata only.
+payloads never persisted; backups contain room metadata and short-link metadata
+only; management tokens are hashed, not logged.
 
 ## Out of scope / accepted risks
 
@@ -73,13 +92,17 @@ payloads never persisted; backups contain metadata only.
 - Forward secrecy in group mode (documented trade-off).
 - Stolen invite URL = granted access until room destruction/expiry.
 - Opt-in external game iframes reveal the user's IP to that host.
+- AI link screening cannot detect all phishing/malware; human verification is
+  required and the scanner is not certified under any AI safety regime.
+- `python -m scripts.purge_links` exists but must be scheduled by the operator;
+  backups retain deleted rows until their own rotation completes.
 
 ## Verification
 
 - Unit tests: crypto framing, SAS/transcript, token single-use, origin
   rejection, rate limits, TURN fallback.
 - Browser E2E: two-tab encrypted chat, MKC/SAS, Quick Match requeue/report,
-  Flash local/URL loading, CSP violation monitoring.
+  Flash local/URL loading, secure-link create/confirm/revoke, CSP monitoring.
 - Operational: TLS grade, CSP headers, no third-party requests, log review.
 
 Report vulnerabilities per `SECURITY.md`.

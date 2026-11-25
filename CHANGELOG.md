@@ -3,6 +3,49 @@
 All notable changes to Rantchit. Format based on Keep a Changelog; versioning
 follows SemVer.
 
+## [Unreleased]
+
+### Added
+
+- Secure short links at `/links` and `/s/{code}`: HTTPS-only target validation,
+  fragment stripping, credential-bearing query-key rejection, expiry, hashed
+  management token, revocation/hard delete, click outcomes, and create/open rate
+  limits that fail closed when Redis is unavailable.
+- Local deterministic `rantchit-lexical-url-risk` model with Article 50-style
+  disclosure, visible reasons, and single-use token-backed human confirmation for
+  medium/high risk. No external model/API call, downloaded weights, or unsafe
+  deserialisation.
+- Dev/prod proxying for `/s/*`, service-worker bypass, meta capabilities, OpenAPI
+  refresh, docs/privacy/threat/AI-use updates, and CDP/browser smoke driver.
+
+### Security and governance fixes
+
+- Replaced client-controlled `?confirm=1` with a 120 s Redis-backed confirmation
+  token bound to code + IP hash, consumed by a same-origin JSON POST.
+- Added `Cache-Control: no-store` to every link response including create and
+  interstitial; removed codes from logs; hardened `SECRET_KEY` placeholder
+  rejection and trusted-edge `X-Forwarded-For` handling.
+- Added `python -m scripts.purge_links` for 90 d link / 30 d click retention,
+  FK cascade in migration 003, service-worker cache-version bump, and redacted
+  CDP link smoke output.
+
+### Verification and AI assistance
+
+- AI assistance: `opencode/big-pickle` under the workspace AI governance policy.
+- Data used: only local, de-identified source code and synthetic test URLs;
+  no secrets, room content, personal data, or restricted datasets were sent to
+  a model or web tool.
+- Human verification performed: 109 backend tests passed (1 skipped), Docker
+  frontend/backend builds passed, dev/prod compose config validated, CDP smoke
+  passed for link create → AI panel → interstitial → confirm → revoke with no
+  console errors or CSP violations, and a local debug APK was built with JDK 21/
+  Android SDK 35 (`app-debug.apk`, SHA-256
+  `061061155d5e5b6524fec93deca6a5519cf89b2617113fb7012ef95396fd8960`).
+- Residual risk: lexical AI screening is advisory and evadable; named human
+  release/privacy sign-off, SBOM gate, and physical-device smoke are still owner
+  actions (AI/security/privacy review agents were run and remediated; hub data
+  map/risk register were updated with approval; `adb devices` shows no device).
+
 ## [1.0.0] - 2026-11-12
 
 First production-oriented release: ephemeral E2EE chat, Quick Match, voice,

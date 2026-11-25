@@ -293,6 +293,8 @@ Automated (backend, `tests/test_relay_scale.py` + `tests/test_relay_extensions.p
 | Reports | report token accepted once, replay/forged tokens rejected, invalid reason rejected, DB row stores only categorical metadata |
 | Quick Match UI (browser) | two tabs matched into the same `?match=1` room, both reach `CONFIRMED (2/2)`, stranger badge/banner shown, no INVITE/DESTROY, NEXT STRANGER requeues both into a new room, REPORT modal submits, zero console errors |
 | Flash Vault (browser) | self-hosted Ruffle 0.7.1 boots from `/ruffle/` (`application/wasm`), curated catalog entry plays, local `.swf` loads from a `blob:` URL and is labelled never-uploaded, zero CSP violations / runtime errors |
+| Secure links (backend) | fragment stripped, unsafe targets/query keys rejected, local AI label/disclosure, low-risk 302, medium/high single-use token confirm, token revocation/hard delete, HEAD redirect, disabled-feature gating |
+| Secure links (browser) | `/links` create → AI panel → `/s/{code}` interstitial → token-backed confirm → revoke; no console errors or CSP violations; SW bypasses `/s/` |
 
 Frontend: `npm run build` (strict `tsc`) is the type gate; the arcade and voice
 UI are additionally validated by an end-to-end WebSocket smoke test against the
@@ -377,3 +379,16 @@ covered by the Flash Vault browser check above.)
   CHANGELOG.
 - Verification: `pytest -q` → **92 passed, 1 skipped**; frontend production
   build via Docker (`npm ci` + `tsc` + Vite) green.
+- Secure links: `003_create_short_links` migration, `app/endpoints/links.py`,
+  local `app/ml/url_risk.py`, URL validator, `LinksScreen.tsx`, `/s/*` proxy in
+  nginx/Caddy, SW bypass, env/rate-limit settings, meta capabilities, OpenAPI
+  refresh, CDP driver `tools/cdp/links.js`, and docs/AI-use updates.
+- Link review remediation: single-use confirmation token instead of `?confirm=1`,
+  no-store on all link responses, fail-closed link limits, secret-key placeholder
+  rejection, edge XFF overwrite, sensitive query-key rejection, retention purge,
+  XFF/CSP docs, model card, redacted CDP output, SW version bump.
+- Verification (secure links): `pytest -q` green; Docker frontend/backend builds;
+  dev/prod compose config validated; CDP link smoke passed with zero console
+  errors/CSP violations; local JDK 21/Android SDK 35 toolchain installed and
+  `./gradlew assembleDebug` produced `app-debug.apk` with secure-link assets.
+  Physical-device smoke still blocked because `adb devices` reports no device.

@@ -26,6 +26,7 @@ async def consume_rate_limit(
     key: str,
     limit: int,
     window_seconds: int,
+    fail_closed: bool = False,
 ) -> RateLimitStatus:
     """Atomically-ish consume one token from ``key``.
 
@@ -49,12 +50,12 @@ async def consume_rate_limit(
             allowed=current <= limit,
         )
     except Exception as e:
-        logger.warning(f"Rate limit check failed (failing open): {e}")
+        logger.warning("Rate limit check failed (%s)", "failing closed" if fail_closed else "failing open", exc_info=e)
         return RateLimitStatus(
             limit=limit,
-            remaining=limit,
-            reset_after=0,
-            allowed=True,
+            remaining=0 if fail_closed else limit,
+            reset_after=60 if fail_closed else 0,
+            allowed=not fail_closed,
             degraded=True,
         )
 

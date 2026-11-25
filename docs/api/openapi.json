@@ -11,6 +11,14 @@
             "title": "E2Ee",
             "type": "boolean"
           },
+          "link_ai": {
+            "title": "Link Ai",
+            "type": "boolean"
+          },
+          "links": {
+            "title": "Links",
+            "type": "boolean"
+          },
           "multi_participant": {
             "title": "Multi Participant",
             "type": "boolean"
@@ -39,7 +47,9 @@
           "quick_match",
           "turn",
           "multi_participant",
-          "pwa"
+          "pwa",
+          "links",
+          "link_ai"
         ],
         "title": "Capabilities",
         "type": "object"
@@ -167,6 +177,173 @@
         "title": "Limits",
         "type": "object"
       },
+      "LinkConfirmRequest": {
+        "properties": {
+          "confirm_token": {
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Confirm Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_token"
+        ],
+        "title": "LinkConfirmRequest",
+        "type": "object"
+      },
+      "LinkCreate": {
+        "properties": {
+          "expires_in_minutes": {
+            "default": 1440,
+            "maximum": 10080.0,
+            "minimum": 1.0,
+            "title": "Expires In Minutes",
+            "type": "integer"
+          },
+          "url": {
+            "description": "Absolute HTTPS URL to shorten",
+            "maxLength": 4096,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "LinkCreate",
+        "type": "object"
+      },
+      "LinkInfoResponse": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/RiskAssessmentResponse"
+          },
+          "click_count": {
+            "title": "Click Count",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fragment_removed": {
+            "title": "Fragment Removed",
+            "type": "boolean"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_url": {
+            "title": "Target Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "target_url",
+          "status",
+          "created_at",
+          "expires_at",
+          "click_count",
+          "fragment_removed",
+          "ai"
+        ],
+        "title": "LinkInfoResponse",
+        "type": "object"
+      },
+      "LinkResponse": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/RiskAssessmentResponse"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fragment_removed": {
+            "title": "Fragment Removed",
+            "type": "boolean"
+          },
+          "manage_token": {
+            "title": "Manage Token",
+            "type": "string"
+          },
+          "short_url": {
+            "title": "Short Url",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_url": {
+            "title": "Target Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "short_url",
+          "target_url",
+          "expires_at",
+          "status",
+          "fragment_removed",
+          "manage_token",
+          "ai"
+        ],
+        "title": "LinkResponse",
+        "type": "object"
+      },
+      "LinkRevokeRequest": {
+        "properties": {
+          "hard_delete": {
+            "default": false,
+            "title": "Hard Delete",
+            "type": "boolean"
+          },
+          "manage_token": {
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Manage Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manage_token"
+        ],
+        "title": "LinkRevokeRequest",
+        "type": "object"
+      },
       "MetaResponse": {
         "properties": {
           "api_version": {
@@ -269,6 +446,14 @@
             "title": "Join Per Minute",
             "type": "integer"
           },
+          "links_create_per_hour": {
+            "title": "Links Create Per Hour",
+            "type": "integer"
+          },
+          "links_open_per_minute": {
+            "title": "Links Open Per Minute",
+            "type": "integer"
+          },
           "messages_per_minute": {
             "title": "Messages Per Minute",
             "type": "integer"
@@ -284,7 +469,9 @@
           "signals_per_minute",
           "games_per_minute",
           "join_per_minute",
-          "destroy_per_hour"
+          "destroy_per_hour",
+          "links_create_per_hour",
+          "links_open_per_minute"
         ],
         "title": "RateLimits",
         "type": "object"
@@ -364,6 +551,47 @@
           "report_id"
         ],
         "title": "ReportResponse",
+        "type": "object"
+      },
+      "RiskAssessmentResponse": {
+        "properties": {
+          "disclosure": {
+            "title": "Disclosure",
+            "type": "string"
+          },
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "score",
+          "engine",
+          "version",
+          "reasons",
+          "disclosure"
+        ],
+        "title": "RiskAssessmentResponse",
         "type": "object"
       },
       "RoomCreate": {
@@ -567,6 +795,132 @@
         "summary": "Health Check",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/links": {
+      "post": {
+        "operationId": "create_link_api_v1_links_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Link",
+        "tags": [
+          "links"
+        ]
+      }
+    },
+    "/api/v1/links/{code}": {
+      "delete": {
+        "operationId": "revoke_link_api_v1_links__code__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "links"
+        ]
+      },
+      "get": {
+        "operationId": "link_info_api_v1_links__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkInfoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Info",
+        "tags": [
+          "links"
         ]
       }
     },
@@ -951,6 +1305,96 @@
         "summary": "Readiness",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/s/{code}": {
+      "get": {
+        "operationId": "resolve_link_s__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Link",
+        "tags": [
+          "links"
+        ]
+      }
+    },
+    "/s/{code}/confirm": {
+      "post": {
+        "operationId": "confirm_link_s__code__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Link",
+        "tags": [
+          "links"
         ]
       }
     }

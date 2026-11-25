@@ -215,6 +215,15 @@ export function HomeScreen() {
           </div>
           <div className="flex items-center gap-2">
             <span className="font-pixel text-[8px] text-arcade-muted">v2.0 ARCADE</span>
+            <RetroButton
+              type="button"
+              variant="cyan"
+              data-testid="secure-links-btn"
+              onClick={() => navigate('/links')}
+              className="!px-2.5 !py-1.5 !text-[8px]"
+            >
+              SECURE LINKS
+            </RetroButton>
             <ThemeToggle />
           </div>
         </div>
