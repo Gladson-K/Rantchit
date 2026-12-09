@@ -1,0 +1,24 @@
+{
+  "name": "Rantchit",
+  "slug": "Rantchit",
+  "repo": "https://github.com/Gladson-K/Rantchit",
+  "tagline": "Ephemeral encrypted chat",
+  "description": "Zero-knowledge, end-to-end encrypted one-time chat rooms.",
+  "version": "1.0.0",
+  "stack": [
+    "Node",
+    "React",
+    "WebRTC",
+    "Docker"
+  ],
+  "safety": null,
+  "checks": [
+    "docker compose -f docker-compose.yaml config",
+    "npm test"
+  ],
+  "links": {
+    "Repository": "https://github.com/Gladson-K/Rantchit",
+    "README": "https://github.com/Gladson-K/Rantchit#readme"
+  },
+  "footer": "Read-only local console \u00b7 synthetic/demo data only"
+}
