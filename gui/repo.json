@@ -20,5 +20,14 @@
     "Repository": "https://github.com/Gladson-K/Rantchit",
     "README": "https://github.com/Gladson-K/Rantchit#readme"
   },
-  "footer": "Read-only local console \u00b7 synthetic/demo data only"
+  "footer": "Read-only local console · synthetic/demo data only",
+  "domain": "Products & Interaction",
+  "accent": "#f0b46c",
+  "use_cases": [
+    "Spin up a disposable private chat room.",
+    "Demonstrate zero-knowledge real-time messaging architecture.",
+    "Evaluate local-only safety signals for shared links."
+  ],
+  "quick_start": "docker compose up -d --build",
+  "models": []
 }
